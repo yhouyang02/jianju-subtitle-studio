@@ -1,19 +1,41 @@
+# Jianju agent guide
+
+Jianju is a Simplified Chinese subtitle editing tool. Users apply one operation, review the result in place, edit it by hand, and repeat. Keep all text processing in the browser. Never upload or persist user scripts.
+
+## Project language
+
+- Write every `AGENTS.md` entirely in English, including future edits and any directory-specific instructions.
+- Use natural Simplified Chinese for the interface, accessibility labels, user messages, README, contribution and deployment guides, and release notes. Keep the interface single-language unless the maintainer requests otherwise.
+- Use English for file and directory names, identifiers, and branch names. Chinese is welcome in code comments, test cases, commit messages, and PR descriptions. Use anonymized examples.
+- Simplified Chinese is the primary test language. Do not claim full support for other languages without corresponding tests.
+
+## Documentation is part of every change
+
+Check documentation impact on every repository update. Update all affected documents in the same PR without waiting for a separate request. Leave accurate, unrelated documents alone.
+
+- Update [README.md](README.md) for changes to behavior, examples, setup, or downloads.
+- Update [CONTRIBUTING.md](CONTRIBUTING.md) for development, testing, versioning, or release procedures. Keep agent instructions in sync with project decisions.
+- Update [docs/deployment.md](docs/deployment.md) for changes to static assets, hosting requirements, or deployment checks.
+- For a release, write the upgrade guide in `docs/releases/vX.Y.Z.md` relative to the previous stable version. Preserve historical release notes.
+- Check affected links, commands, examples, and file lists against the actual changes before submitting the PR.
+
+## Development, releases, and deployment
+
+- Start a topic branch from the latest `main`. All changes to protected `main`, including documentation, must go through a pull request. Respect required checks and reviews.
+- Edit `web/` as the source of truth. After web changes, run `npm test` and `npm run build`, check both editions, and commit the regenerated `jianju.html`. Never edit the generated file directly.
+- Follow [the version policy](CONTRIBUTING.md). Public UI previews before a major release get tags only. Functional candidates use internal names without public tags or releases. Documentation-only changes do not require a version bump, tag, or release.
+- Before a stable release, match the footer, `package.json`, offline build, and release notes. Package the merged commit and verify both archives and their checksums.
+- The maintainer deploys the static site to Alibaba Cloud manually. Merging a PR or publishing a GitHub Release does not deploy the site. Keep deployment separate unless explicitly requested.
+
 ## Design reviews
 
 Follow `.design-rules/SKILL.md`, which names every guideline file, and load the relevant
 `.design-rules/references/hig/*.md` files before giving design feedback.
 
-## 提交与发布
+The design should help users find an operation quickly, read for long periods, and keep their place.
 
-遵循 [贡献指南与版本约定](CONTRIBUTING.md)。所有进入 `main` 的变更都要通过 PR。发布前核对页脚、包版本和生成的离线版；内部候选代称不创建公开标签。发布 GitHub Release 与手动部署网站是两件独立的事。
-
-## 简句的界面原则
-
-这是长时间校对文字的工具。用户反复「执行一项操作 → 检查当前句 → 手动微调」。
-评审时看三件事：能否快速找到操作、能否连续阅读、能否留在正在校对的位置。
-
-- **阅读优先**：保留单编辑框、工具栏顺序、右侧六项独立操作和现有文案。沿用圆角与留白，不用增大字号来制造层级。以 v2.1 的桌面字号为基准：正文与操作标题 15px、栏标题 16px、输入与按钮 14px、标签与提示 13px。用 rem 实现，尊重浏览器缩放。
-- **操作要容易找**：以 3.0 RC3 的明暗配色为基准。用户反馈更容易辨认 RC1 的操作层级，同时偏好 RC2 的字号与固定左栏。保留清晰的输入框轮廓和有底色的「执行」按钮，用实色突出「复制全文」。分隔线和辅助信息比控件轻，深色模式的大块亮色比 RC1 稍暗。不要为突出操作放大文字或加重所有边框。
-- **分状态检查配色**：分别在空白和粘贴长文后检查，确保不用悬停也能认出输入框、区分可用和禁用按钮。浅色和深色下，常规文字与背景的对比度至少 4.5:1，输入框边线、键盘焦点环与相邻背景至少 3:1。检查悬停、按下、选区、错误和系统增强对比度；调色时保留现有字号、标题栏留白和滚动行为。
-- **滚动互不影响**：桌面双栏中，右栏与正文各自原生滚动。右侧滚轮、触控板、键盘翻页或展开说明不应移动左栏及其阅读位置，滚到边界也一样。窄屏保留单列页面滚动，避免多层滚动区。
-- **验收**：用多屏长文本滚至中段，再把操作栏滚到底和滚回顶部，核对编辑框位置、正文滚动量和选区。覆盖低高度笔记本窗口、常用缩放、明暗外观与手机宽度。修改 web/ 后运行 npm test 和 npm run build，同步检查离线版。
+- **Reading:** Preserve the single editor, toolbar order, six independent operations on the right, existing copy, rounded corners, and header spacing. Use rem units and respect browser zoom. At default desktop settings, use 15px for editor text and operation titles, 16px for panel headings, 14px for inputs and buttons, and 13px for labels and hints.
+- **Hierarchy:** Use the v3.0.0 palette from RC3. Users preferred RC1's clear action hierarchy and RC2's type sizes and fixed editor. Keep input outlines distinct, tint the per-operation buttons, and reserve a solid fill for copying all text. Keep dividers and hints quieter than controls. Avoid large bright fills in dark mode.
+- **Contrast:** Check light and dark appearances, both empty and with a long script. Make input boundaries and enabled states recognizable without hovering. Target at least 4.5:1 for normal text and 3:1 for field boundaries and focus rings against adjacent surfaces. Check hover, pressed, selection, validation errors, keyboard focus, and increased contrast.
+- **Scrolling:** On desktop, scroll the editor and operation panel independently. Wheel, trackpad, keyboard paging, and expanding help must not move the editor or its contents, even at scroll boundaries. Keep narrow screens in a single column with page scrolling.
+- **Verification:** Select text midway through a long script. Scroll the operation panel to the bottom and back. Verify the editor position, text scroll offset, and selection. Cover short laptop windows, common zoom levels, both appearances, and phone widths.
