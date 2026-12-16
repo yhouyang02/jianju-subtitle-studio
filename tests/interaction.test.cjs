@@ -51,7 +51,8 @@ test('单一可编辑文本框，六个独立按钮，移除示例与批量入�
   assert.equal(ui.ids.prefixes.tag, 'input');
   assert.equal(ui.ids.prefixes.attrs.type, 'text');
   assert.ok(!ui.html.includes('整理一句，检查一句。'));
-  assert.ok(ui.html.includes('<span>无需登录 · 无需联网 · 不保存文案</span><span>字幕文案工作台v2.1</span>'));
+  const { version } = require('../package.json');
+  assert.ok(ui.html.includes(`<span>无需登录 · 无需联网 · 不保存文案</span><span>字幕文案工作台v${version}</span>`));
   assert.equal(ui.ids.source.attrs.readonly, undefined);
   for (const id of ['output', 'example', 'process', 'prefixOn']) assert.equal(ui.ids[id], undefined);
   assert.ok(ui.html.indexOf('id="source"') < ui.html.indexOf('id="rules-title"'));

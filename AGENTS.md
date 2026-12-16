@@ -3,6 +3,10 @@
 Follow `.design-rules/SKILL.md`, which names every guideline file, and load the relevant
 `.design-rules/references/hig/*.md` files before giving design feedback.
 
+## 提交与发布
+
+遵循 [贡献指南与版本约定](CONTRIBUTING.md)。所有进入 `main` 的变更都要通过 PR。发布前核对页脚、包版本和生成的离线版；内部候选代称不创建公开标签。发布 GitHub Release 与手动部署网站是两件独立的事。
+
 ## 简句的界面原则
 
 这是长时间校对文字的工具。用户反复「执行一项操作 → 检查当前句 → 手动微调」。
