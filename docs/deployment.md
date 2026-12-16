@@ -7,7 +7,7 @@
 适合已有国内云服务器或现成网站空间的情况。无需为这个工具单独买数据库或 Node 服务器。
 
 1. 准备域名、服务器及 HTTPS 证书；域名解析到中国内地服务器时，按服务商要求完成 ICP 备案。
-2. 将 **`web/` 里面的 5 个文件** 上传到网站根目录，例如 `/var/www/jianju/`。上传后的根目录直接包含 `index.html`、`styles.css`、`engine.js`、`history.js`、`app.js`，不是再嵌套一层 `web/`。不要公开整个源码压缩包或个人剧本。
+2. 将 **`web/` 里面的 6 个文件** 上传到网站根目录，例如 `/var/www/jianju/`。上传后的根目录直接包含 `index.html`、`jianju.svg`、`styles.css`、`engine.js`、`history.js`、`app.js`，不是再嵌套一层 `web/`。不要公开整个源码压缩包或个人剧本。
 3. 使用仓库中的 [nginx.conf.example](../nginx.conf.example)，替换域名与根路径。把 server 配置放进已有 Nginx 的 http 配置包含目录，勿覆盖整份主配置。确保 Nginx 主配置加载标准 `mime.types`，JS 类型应为 JavaScript，CSS 为 text/css。
 4. 若使用宝塔等面板：创建纯静态网站 → 绑定域名 → 将 web/ 内文件上传到面板显示的网站根目录 → 配置证书并开启 HTTPS。无需配置反向代理或伪静态。
 5. 终端管理 Nginx 时先检查，再重载：
@@ -24,7 +24,7 @@ sudo nginx -s reload
 没有现成服务器时，可用国内对象存储静态托管。需自有域名；阿里云官方文档说明，直接访问 OSS 默认域名下的 HTML 可能触发下载，正常网页访问应绑定自定义域名。
 
 1. 创建专用于公开网站资源的 OSS Bucket，按访问用户选择中国内地地域。
-2. 上传 `web/` 内的 5 个文件到 Bucket 根目录。
+2. 上传 `web/` 内的 6 个文件到 Bucket 根目录。
 3. 开启静态网站托管，默认首页填写 `index.html`。本项目无前端路由，无须设置 SPA 回退。
 4. 按官方托管指南配置公开读取，保持写权限私有。仅上传公开网页代码，**不要上传剧本**。
 5. 为 Bucket 绑定自定义域名，按控制台指示配置 DNS；中国内地 Bucket 绑定的域名需要完成 ICP 备案，具体资格及接入要求以服务商审核为准。

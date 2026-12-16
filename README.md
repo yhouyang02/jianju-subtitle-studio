@@ -4,6 +4,8 @@
 
 简句可以把带有角色名、场景说明和动作提示的剧本，整理成方便粘贴到剪辑软件里的分行文案。所有操作都在浏览器本地完成，无需登录，文案不会上传。
 
+**v3.0.0** 支持随系统切换明暗外观。桌面端滚动右侧操作栏时，左侧文案停在原来的位置。[从 v2.1.0 升级](docs/releases/v3.0.0.md) · [贡献指南与版本约定](CONTRIBUTING.md)
+
 ## 从剧本到字幕
 
 把文字粘贴到编辑框，在右侧选择一项操作并点击「执行」。结果直接写回原处，可以先检查、手动改几处，再执行下一项。完成后点「复制全文」。
@@ -45,17 +47,19 @@
 
 目前仅针对**简体中文**进行了系统测试。繁体中文、英文及其他语言的标点、字数统计和断句规则尚未充分验证。
 
-欢迎通过 [Issue](https://github.com/yhouyang02/jianju-subtitle-studio/issues/new) 提供脱敏的输入样例、操作参数和预期结果，也欢迎提交 Pull Request，补充测试用例或改进处理逻辑。界面和使用文档采用简体中文，文件名、变量名和函数名使用英文。
+欢迎通过 [Issue](https://github.com/yhouyang02/jianju-subtitle-studio/issues/new) 提供脱敏样例，也欢迎提交 Pull Request 补充测试或改进处理逻辑。提交步骤、检查项和版本命名见[贡献指南](CONTRIBUTING.md)。
 
 ## 本地开发
 
 项目使用原生 HTML、CSS 和 JavaScript，无第三方运行时依赖。开发和测试需要 Node.js 20 或更高版本，无需运行 `npm install`。
 
 ```bash
-git clone https://github.com/yhouyang02/jianju-subtitle-studio.git
+git clone --recurse-submodules https://github.com/yhouyang02/jianju-subtitle-studio.git
 cd jianju-subtitle-studio
 npm start
 ```
+
+参与界面设计前，请先阅读 [AGENTS.md](AGENTS.md)。已有工作副本可运行 `git submodule update --init --recursive` 获取设计指南。子模块只供设计审查使用，运行、打包和部署时都不需要加载它。
 
 打开 [本地工作台](http://127.0.0.1:4173)。修改 `web/` 中的源码后刷新页面即可预览。提交前运行：
 

@@ -1,6 +1,6 @@
 {
   "name": "jianju-subtitle-studio",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "private": true,
   "description": "简句：零依赖的本地中文剧本字幕整理工具",
   "scripts": {

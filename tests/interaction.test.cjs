@@ -8,6 +8,7 @@ const E = require('../web/engine.js');
 const History = require('../web/history.js');
 function setup() {
   const html = fs.readFileSync(path.join(__dirname, '../web/index.html'), 'utf8');
+  let focused;
   class Element {
     constructor(tag, attrs) {
       this.tag = tag; this.attrs = attrs; this.value = attrs.value || ''; this.checked = 'checked' in attrs;
@@ -17,7 +18,8 @@ function setup() {
     addEventListener(type, fn) { (this.events[type] ||= []).push(fn); }
     fire(type, event = {}) { for (const fn of this.events[type] || []) fn({ target: this, preventDefault() {}, ...event }); }
     setAttribute(key, value) { this.attrs[key] = value; }
-    focus() {}
+    removeAttribute(key) { delete this.attrs[key]; }
+    focus() { focused = this; }
     select() { this.setSelectionRange(0, this.value.length); }
     setSelectionRange(a, b) { this.selectionStart = a; this.selectionEnd = b; }
     matches() { return ['input', 'textarea'].includes(this.tag); }
@@ -41,7 +43,7 @@ function setup() {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8'), context);
   const type = text => { ids.source.fire('beforeinput', { inputType: 'insertFromPaste' }); ids.source.value = text; ids.source.fire('input', { inputType: 'insertFromPaste' }); };
   const execute = action => buttons.find(b => b.dataset.action === action).fire('click');
-  return { ids, doc, buttons, type, execute, copied, html };
+  return { ids, doc, buttons, type, execute, copied, html, focused: () => focused };
 }
 test('单一可编辑文本框，六个独立按钮，移除示例与批量入口', () => {
   const ui = setup();
@@ -49,7 +51,8 @@ test('单一可编辑文本框，六个独立按钮，移除示例与批量入�
   assert.equal(ui.ids.prefixes.tag, 'input');
   assert.equal(ui.ids.prefixes.attrs.type, 'text');
   assert.ok(!ui.html.includes('整理一句，检查一句。'));
-  assert.ok(ui.html.includes('<span>无需登录 · 无需联网 · 不保存文案</span><span>字幕文案工作台v2.1</span>'));
+  const { version } = require('../package.json');
+  assert.ok(ui.html.includes(`<span>无需登录 · 无需联网 · 不保存文案</span><span>字幕文案工作台v${version}</span>`));
   assert.equal(ui.ids.source.attrs.readonly, undefined);
   for (const id of ['output', 'example', 'process', 'prefixOn']) assert.equal(ui.ids[id], undefined);
   assert.ok(ui.html.indexOf('id="source"') < ui.html.indexOf('id="rules-title"'));
@@ -87,4 +90,25 @@ test('清空可撤销；文本编辑区快捷键由统一历史接管，参数�
   doc.fire('keydown', { target: ids.source, key: 'z', metaKey: true }); assert.equal(ids.source.value, '原文');
   doc.fire('keydown', { target: ids.replaceFrom, key: 'z', metaKey: true }); assert.equal(ids.source.value, '原文');
   doc.fire('keydown', { target: ids.source, key: 'z', metaKey: true, shiftKey: true }); assert.equal(ids.source.value, '');
+});
+
+test('参数错误定位到相应输入框，修正后撤销错误标记，不改变正文', () => {
+  const { ids, type, execute, focused } = setup();
+  type('【说明】你好。');
+  ids.rangeStart.value = '【';
+  execute('range');
+  assert.equal(focused(), ids.rangeEnd);
+  assert.equal(ids.rangeEnd.attrs['aria-invalid'], 'true');
+  assert.equal(ids.rangeEnd.attrs['aria-describedby'], 'notice');
+  ids.rangeEnd.value = '】';
+  ids.rangeEnd.fire('input');
+  assert.equal(ids.rangeEnd.attrs['aria-invalid'], undefined);
+  assert.equal(ids.rangeEnd.attrs['aria-describedby'], undefined);
+  ids.minimum.value = '0';
+  execute('split');
+  assert.equal(focused(), ids.minimum);
+  assert.equal(ids.source.value, '【说明】你好。');
+  execute('range');
+  assert.equal(ids.minimum.attrs['aria-invalid'], undefined);
+  assert.equal(ids.source.value, '你好。');
 });
