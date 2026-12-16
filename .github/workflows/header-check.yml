@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Test desktop grid and mobile flow
         run: |
@@ -33,7 +33,7 @@ jobs:
            b=pw.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True)
            p=b.new_page(viewport={"width":1210,"height":584})
            p.set_default_timeout(5000)
-           old=check_output(["git","show","HEAD^:jianju.html"],text=True)
+           old=check_output(["git","show","2e3e7b9676c0cc8ec0d703a1680684237e4ad10a:jianju.html"],text=True)
            p.set_content(old)
            print('original',p.evaluate(sample))
            for case in ['prepend','before-main','append','comment','fixed','hidden','pseudo','two','text','absolute-header']:
@@ -50,7 +50,8 @@ jobs:
               if(mode==='pseudo'){d=document.createElement('style');d.textContent='body::before{content:""}';document.head.append(d)}
               if(mode==='text')document.body.prepend('x')
               if(mode==='absolute-header')document.querySelector('.topbar').style.position='absolute'
-            }""".replace("const d=","let d="))
+            }""".replace("const d=","let d="),case)
+            if case=='prepend':assert p.evaluate('document.body.firstElementChild.tagName')=='DIV'
             print('baseline',case,p.evaluate(sample),flush=True)
            for i,(w,h) in enumerate([(1210,584),(1908,920),(1366,768),(1280,720),(1024,560),(820,520),(761,490),(390,844),(320,568)]):
             p.set_viewport_size({'width':w,'height':h})
