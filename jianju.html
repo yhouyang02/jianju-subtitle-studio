@@ -4,11 +4,355 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="中文剧本字幕整理工具。每次执行一项操作，在同一文本框中检查、修改和继续处理。">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>简句 · 字幕文案工作台</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23265749'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='40' fill='white'%3E简%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iamFkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iLjY1IiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMxN2I5OTkiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA2ODU3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2phZGUpIiBkPSJNMzIgMEMxOSAwIDEyLjUgMCA3IDQuNVMwIDE1IDAgMzJzMS41IDIzIDcgMjcuNVMxOSA2NCAzMiA2NHMxOS41IDAgMjUtNC41UzY0IDQ5IDY0IDMyIDYyLjUgOSA1NyA0LjUgNDUgMCAzMiAwWiIvPgogIDxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE5IDE0aDI2YTkgOSAwIDAgMSA5IDl2MTRhOSA5IDAgMCAxLTkgOUgzMUwyMCA1M3EtMiAxLTItMXYtNmE5IDkgMCAwIDEtOC05VjIzYTkgOSAwIDAgMSA5LTlabTIgOGEyLjUgMi41IDAgMCAwIDAgNWgyMmEyLjUgMi41IDAgMCAwIDAtNVptMCAxMWEyLjUgMi41IDAgMCAwIDAgNWgxMmEyLjUgMi41IDAgMCAwIDAtNVptMjIgMGEyLjUgMi41IDAgMSAwIDAgNSAyLjUgMi41IDAgMSAwIDAtNVoiLz4KPC9zdmc+Cg==">
   <style>
-:root{--bg:#f5f6f3;--ink:#263a30;--muted:#768078;--line:#dce2dc;--accent:#265749;--soft:#edf3ed}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #cbd5cd;background:#fff;border-radius:3px;color:var(--ink);padding:5px 14px;font-size:14px;white-space:nowrap}button:hover:not(:disabled){background:var(--soft);border-color:#779585}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,summary:focus-visible{outline:2px solid #458773;outline-offset:2px}input:focus,textarea:focus{outline:2px solid #458773;outline-offset:-1px}.primary{background:var(--accent);border-color:var(--accent);color:white}.primary:hover:not(:disabled){background:#1c4539;color:white}.topbar{height:65px;padding:0 32px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#fcfdfb}.brand{display:flex;align-items:center;gap:12px}.brand-icon{display:grid;place-items:center;width:30px;height:30px;background:var(--accent);color:white;font-size:18px;border-radius:3px}.brand strong{font-size:21px;letter-spacing:1px}.brand-sub{color:var(--muted);font-size:12px;border-left:1px solid var(--line);padding-left:14px;margin-left:3px}.privacy{font-size:11px;color:#637568;display:flex;align-items:center;gap:7px}.privacy i{width:6px;height:6px;border-radius:50%;background:#64866a}main{max-width:1800px;margin:auto;padding:24px 32px}.intro{display:flex;align-items:baseline;gap:20px;margin-bottom:18px}.intro p{font-size:14px;color:var(--muted);margin:0}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 375px;gap:20px;align-items:start}.panel{border:1px solid var(--line);border-radius:3px;background:#fff;overflow:hidden}h2{font-size:16px;font-weight:600;margin:0}.editor{position:sticky;top:16px}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}.editor-head>div:first-child{display:flex;align-items:center;gap:14px}.stats{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.toolbar{display:flex;gap:7px;align-items:center}.toolbar-divider{height:15px;background:var(--line);width:1px;margin:0 2px}.text-editor{display:block;border:0;border-radius:0;resize:vertical;width:100%;height:max(480px,calc(100dvh - 290px));min-height:260px;padding:20px 22px;color:#2c4034;background:#fff;font-size:15px;line-height:1.95;tab-size:4;overflow:auto}.text-editor::placeholder{color:#a0a9a0}.editor-foot{display:flex;justify-content:space-between;gap:12px;padding:9px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.notice{padding:10px 18px;font-size:14px;border-top:1px solid var(--line);background:#f8faf6;min-height:41px;overflow-wrap:anywhere}.notice.error{color:#a83b2c;background:#fff7f4}.notice.warn{color:#896020;background:#fffbf1}.rules-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);gap:8px}.rules-head>span{font-size:13px;color:var(--muted)}.rule{padding:13px 16px;border-bottom:1px solid var(--line)}.rule h3{font-size:15px;font-weight:600;display:flex;gap:10px;align-items:center;margin:0 0 9px}.rule h3>span{font-size:12px;font-weight:400;color:#879187;font-variant-numeric:tabular-nums}.rule label{display:block;font-size:13px;margin-bottom:5px;color:#56665a}.muted{color:#929a90;font-size:12px}.rule input[type=text],.rule textarea{width:100%;padding:6px 8px;background:#fff;border:1px solid #d7dfd7;border-radius:2px;color:var(--ink);font-size:14px}.rule textarea{resize:vertical;min-height:52px;display:block}.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field-pair>div{min-width:0}.rule-action{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;min-height:29px}.rule-action>button{margin-left:auto;flex-shrink:0;min-width:64px;color:var(--accent);border-color:#aabeb0}.hint{font-size:13px;color:var(--muted);margin:0;line-height:1.7}.rule-action .hint{flex:1}.rule .check-row{display:flex;align-items:center;gap:6px;font-size:13px;margin:0;cursor:pointer;white-space:nowrap}.check-row input{margin:0;accent-color:var(--accent)}.split-options{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:10px 0}.split-options>label:first-child{display:flex;align-items:center;gap:5px;margin:0;white-space:nowrap}.split-options input[type=number]{width:57px;border:1px solid var(--line);border-radius:2px;padding:3px 4px;font-size:14px}.rule-help{padding:12px 16px;font-size:13px;color:var(--muted)}.rule-help summary{cursor:pointer;color:#566d5a}.rule-help p{margin:9px 0 0}footer{max-width:1800px;margin:auto;padding:6px 32px 22px;display:flex;justify-content:space-between;font-size:10px;color:#8a9589}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(min-width:1500px){.workspace{grid-template-columns:minmax(0,1fr) 410px}}@media(max-width:1100px){main{padding:20px}.topbar{padding:0 20px}.workspace{grid-template-columns:minmax(0,1fr) 340px;gap:14px}.intro{display:block}.intro p{margin-top:5px}.editor-head{flex-wrap:wrap;padding:12px}.toolbar{margin-left:auto}.text-editor{padding:18px}.editor-foot{flex-wrap:wrap;padding:8px 12px}.split-options{gap:8px}.split-options input[type=number]{width:48px}}@media(max-width:760px){.workspace{grid-template-columns:1fr}.editor{position:static}.text-editor{height:420px;min-height:220px}.brand-sub{display:none}.intro p{font-size:14px}.editor-head>div:first-child{gap:10px}main{padding:18px 14px}.topbar{padding:0 14px;height:58px}.privacy{font-size:10px}.toolbar{gap:5px}.toolbar button{padding:5px 10px}.rules{margin-top:2px}.rule{padding:14px 16px}footer{padding:4px 14px 18px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Semantic colors: the editor stays opaque in both appearances. */
+:root {
+  color-scheme: light dark;
+  --canvas: #f3f5f6;
+  --paper: #ffffff;
+  --shelf: #f8fafa;
+  --ink: #172323;
+  --secondary: #596665;
+  --placeholder: #657371;
+  --divider: #dce3e3;
+  --edge: #d1dada;
+  --field-edge: #83918f;
+  --accent: #006b5b;
+  --accent-ink: #005e50;
+  --on-accent: #ffffff;
+  --tint: #ddf4ee;
+  --tint-hover: #c9ece3;
+  --tint-down: #b0e1d4;
+  --strong-hover: #005e50;
+  --strong-down: #004d42;
+  --control: #eef2f2;
+  --disabled: #566462;
+  --disabled-fill: #f5f6f7;
+  --focus: #087868;
+  --error: #a6292c;
+  --error-bg: #fff1f1;
+  --warning: #754500;
+  --warning-bg: #fff6e2;
+  --gutter: clamp(1rem, 2.35vw, 2.5rem);
+  --panel-radius: 12px;
+  --control-radius: 7px;
+  --target: 2rem;
+  --caption: .8125rem;
+  --body: .9375rem;
+  --heading: 1.0625rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #131617;
+    --paper: #1d2123;
+    --shelf: #22282a;
+    --ink: #eff4f3;
+    --secondary: #aebcba;
+    --placeholder: #a6b5b2;
+    --divider: #363e40;
+    --edge: #41494c;
+    --field-edge: #82938f;
+    --accent: #67dfbf;
+    --accent-ink: #8be9d0;
+    --on-accent: #092e27;
+    --tint: #173d36;
+    --tint-hover: #1d4c43;
+    --tint-down: #285d52;
+    --strong-hover: #89eace;
+    --strong-down: #56c9ac;
+    --control: #303739;
+    --disabled: #a5b2b1;
+    --disabled-fill: #2a3032;
+    --focus: #67dfbf;
+    --error: #ffb7b2;
+    --error-bg: #492629;
+    --warning: #ffda92;
+    --warning-bg: #40321c;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --secondary: var(--ink);
+    --placeholder: var(--ink);
+    --edge: var(--ink);
+    --divider: var(--ink);
+    --field-edge: var(--ink);
+    --disabled: var(--ink);
+  }
+  button:not(:disabled) { border-color: var(--ink); }
+  button:disabled, .rule-action button:disabled { border-color: var(--ink); }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 400 var(--body)/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+h2, h3, p { margin: 0; }
+h2, h3 { font-weight: 600; line-height: 1.4; }
+h2 { display: flex; align-items: center; gap: .5rem; font-size: var(--heading); }
+h3 { font-size: 1rem; }
+.glyph { display: block; flex: none; width: 1.15em; height: 1.15em; }
+h2 .glyph { color: var(--accent); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+button, input, textarea { font: inherit; color: inherit; margin: 0; min-width: 0; }
+button, label, summary, input { touch-action: manipulation; }
+button, summary, input[type=checkbox], .check-row { cursor: pointer; }
+button, .check-row, summary, .privacy { -webkit-user-select: none; user-select: none; }
+button {
+  border: 1px solid transparent;
+  background: var(--control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .34rem;
+  padding: .3rem .72rem;
+  min-height: var(--target);
+  min-width: var(--target);
+  border-radius: var(--control-radius);
+  font-size: .875rem;
+  line-height: 1.35;
+  font-weight: 500;
+  white-space: nowrap;
+}
+button.primary { color: var(--on-accent); background: var(--accent); font-weight: 600; }
+.rule-action button {
+  min-width: max(4.25rem, var(--target));
+  color: var(--accent-ink);
+  background: var(--tint);
+  font-weight: 600;
+  margin-inline-start: auto;
+}
+button:disabled, .rule-action button:disabled {
+  background: var(--disabled-fill);
+  color: var(--disabled);
+  border-color: var(--divider);
+  cursor: not-allowed;
+  font-weight: 400;
+}
+@media (hover: hover) {
+  button:enabled:hover { background: var(--divider); }
+  button.primary:enabled:hover { background: var(--strong-hover); }
+  .rule-action button:enabled:hover { background: var(--tint-hover); }
+  #clear:enabled:hover { color: var(--error); background: var(--error-bg); }
+  summary:hover { color: var(--accent); }
+  input:not([type=checkbox]):hover { border-color: var(--accent); }
+}
+button:enabled:active, #clear:enabled:active, .rule-action button:enabled:active {
+  background: var(--tint-down);
+  color: var(--accent-ink);
+  border-color: currentColor;
+}
+button.primary:enabled:active { background: var(--strong-down); color: var(--on-accent); }
+:is(button, summary, input[type=checkbox]):focus-visible,
+input:not([type=checkbox]):focus, textarea:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+textarea:focus { outline-offset: -3px; }
+input, textarea { caret-color: var(--accent); }
+input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1; }
+::selection { color: var(--on-accent); background: var(--accent); }
+input[type=text], input[type=number] {
+  width: 100%;
+  min-height: calc(var(--target) + 2px);
+  padding: .34rem .62rem;
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  border: 1px solid var(--field-edge);
+  font-size: .9375rem;
+  line-height: 1.4;
+}
+.rule input[aria-invalid=true], .rule input[aria-invalid=true]:hover {
+  background: var(--error-bg);
+  border-color: var(--error);
+  outline-color: var(--error);
+  border-style: dashed;
+}
+input[type=checkbox] { accent-color: var(--accent); width: 1rem; height: 1rem; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  button, input:not([type=checkbox]), summary {
+    transition: background-color 100ms ease-out, color 100ms ease-out, border-color 100ms ease-out;
+  }
+}
+
+/* Preserve the editor / operations split and the original reading order. */
+.topbar, .brand, .privacy, .intro, .editor-head, .rules-head, .editor-foot,
+.toolbar, .editor-head > div:first-child, .rule-action, .split-options,
+.check-row, footer { display: flex; align-items: center; }
+.topbar, .editor-head, .rules-head, .editor-foot, .rule-action, .split-options, footer {
+  justify-content: space-between;
+}
+.topbar {
+  min-height: 4.125rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--divider);
+  gap: .5rem;
+  flex-wrap: wrap;
+  padding: .75rem max(var(--gutter), (100% - 1800px) / 2 + var(--gutter));
+}
+.brand { gap: .65rem; }
+.brand-icon, .brand img { display: block; width: 2.25rem; height: 2.25rem; }
+.brand strong { line-height: 1.2; font-size: 1.375rem; font-weight: 650; letter-spacing: .03em; }
+.brand-sub {
+  font-size: .875rem;
+  color: var(--secondary);
+  border-left: 1px solid var(--edge);
+  margin-left: .125rem;
+  padding-left: .825rem;
+}
+.privacy { gap: .375rem; font-size: var(--caption); color: var(--secondary); }
+.privacy .glyph { color: var(--accent); }
+main, footer { max-width: 1800px; margin: 0 auto; padding-inline: var(--gutter); }
+main { padding-block: 1.125rem 1.25rem; }
+.intro { margin-bottom: 1rem; color: var(--secondary); font-size: .875rem; line-height: 1.65; }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 375px;
+  gap: 20px;
+  align-items: start;
+}
+.panel {
+  min-width: 0;
+  background: var(--paper);
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--edge);
+}
+.editor { position: sticky; top: 1rem; }
+.editor-head, .rules-head {
+  min-height: 3.875rem;
+  padding: .8125rem 1.125rem;
+  border-bottom: 1px solid var(--divider);
+  gap: .625rem;
+  flex-wrap: wrap;
+}
+.editor-head > div:first-child { min-width: 0; gap: .875rem; flex-wrap: wrap; }
+.stats, .rules-head > span, .editor-foot, footer, .muted, .hint, .rule-help {
+  color: var(--secondary);
+  font-size: var(--caption);
+}
+.stats, .editor-foot, .rule h3 > span, input[type=number] { font-variant-numeric: tabular-nums; }
+.toolbar { min-width: 0; flex-wrap: wrap; margin-left: auto; gap: .375rem; }
+.toolbar-divider { width: 1px; height: 1.125rem; background: var(--edge); margin: 0 .18rem; }
+.text-editor {
+  appearance: none;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  resize: vertical;
+  width: 100%;
+  min-height: 16rem;
+  height: max(24rem, calc(100vh - 19rem));
+  height: max(24rem, calc(100dvh - 19rem));
+  padding: 1.25rem 1.375rem;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  background: var(--paper);
+  tab-size: 4;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.editor-foot { gap: .5rem; padding: .625rem 1.125rem; border-top: 1px solid var(--divider); flex-wrap: wrap; }
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  padding: .75rem 1.125rem;
+  background: var(--shelf);
+  color: var(--secondary);
+  border-top: 1px solid var(--divider);
+  border-radius: 0 0 var(--panel-radius) var(--panel-radius);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.notice::before {
+  content: "";
+  flex: none;
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  margin-top: .42rem;
+  background: var(--accent);
+}
+.notice.warn { color: var(--warning); background: var(--warning-bg); }
+.notice.error { color: var(--error); background: var(--error-bg); }
+.notice:is(.error, .warn)::before { background: currentColor; border-radius: 1px; transform: rotate(45deg); }
+
+.rule { padding: .875rem 1.125rem; border-bottom: 1px solid var(--divider); }
+.rule h3 { display: flex; gap: .625rem; align-items: baseline; margin-bottom: .55rem; }
+.rule h3 > span { color: var(--accent); font-size: .8125rem; font-weight: 600; letter-spacing: .025em; }
+.rule label { font-size: .875rem; line-height: 1.5; }
+.rule label:not(.check-row) { display: block; margin-bottom: .32rem; }
+.muted { margin-left: .2rem; }
+.rule-action { flex-wrap: wrap; gap: .75rem; margin-top: .625rem; }
+.hint, .rule-help { line-height: 1.65; }
+.rule-action .hint { flex: 1 1 8rem; }
+.field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; align-items: end; }
+.check-row { gap: .4rem; min-height: var(--target); }
+.split-options { margin-block: .5rem; gap: .25rem .625rem; flex-wrap: wrap; }
+.split-options > label:first-child { display: flex; align-items: center; gap: .4rem; margin: 0; }
+.split-options input[type=number] { width: 5rem; padding-inline: .35rem; }
+.rule-help { padding: .625rem 1.125rem; }
+.rule-help summary { min-height: var(--target); line-height: var(--target); color: var(--ink); font-weight: 500; }
+.rule-help p { margin: .625rem 0; }
+footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.5rem; font-size: .75rem; }
+
+@media (min-width: 1500px) {
+  .workspace { grid-template-columns: minmax(0,1fr) 410px; }
+}
+@media (max-width: 1100px) {
+  .workspace { grid-template-columns: minmax(0,1fr) 340px; gap: 14px; }
+  .toolbar button { padding-inline: .55rem; }
+  .text-editor { padding: 1rem; }
+  .editor-head, .editor-foot, .notice, .rules-head, .rule, .rule-help { padding-inline: .875rem; }
+}
+/* Don't trap the status row below a short viewport. */
+@media (max-height: 40rem) {
+  .editor { position: static; }
+}
+@media (max-width: 760px) {
+  :root { --gutter: .875rem; --panel-radius: 10px; }
+  .workspace { grid-template-columns: minmax(0,1fr); }
+  .editor { position: static; }
+  .brand-sub { display: none; }
+  .intro { font-size: .875rem; }
+  .topbar { min-height: 3.625rem; }
+  .text-editor { height: 420px; min-height: 14rem; }
+  .toolbar { gap: .375rem; }
+  .toolbar button { padding-inline: .55rem; }
+  .rule { padding-block: 1rem; }
+  footer { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  :root { --target: 2.75rem; }
+  input[type=text], input[type=number] { font-size: 1rem; }
+  input[type=checkbox] { width: 1.125rem; height: 1.125rem; }
+  .toolbar, .rule-action { gap: .5rem; }
+}
+@media (max-width: 940px) and (min-width: 761px) {
+  .toolbar .glyph { display: none; }
+}
+@media (max-width: 430px) {
+  .toolbar .glyph { display: none; }
+  .toolbar { gap: .25rem; }
+  .toolbar-divider { margin-inline: 0; }
+  .toolbar button { padding-inline: .48rem; }
+}
+@media (forced-colors: active) {
+  .notice::before { background: CanvasText; }
+  button:disabled, .rule-action button:disabled { border-color: GrayText; color: GrayText; }
+  :is(button, input, textarea, summary):focus-visible { outline-color: Highlight; }
+  .rule h3 > span, h2 .glyph, .privacy .glyph { color: CanvasText; }
+}
 
 </style>
   
@@ -16,24 +360,24 @@
   
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="brand-icon">简</span><strong>简句</strong><span class="brand-sub">字幕文案工作台</span></div><span class="privacy"><i></i>文本仅在本机处理</span></header>
+  <header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iamFkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iLjY1IiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMxN2I5OTkiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA2ODU3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2phZGUpIiBkPSJNMzIgMEMxOSAwIDEyLjUgMCA3IDQuNVMwIDE1IDAgMzJzMS41IDIzIDcgMjcuNVMxOSA2NCAzMiA2NHMxOS41IDAgMjUtNC41UzY0IDQ5IDY0IDMyIDYyLjUgOSA1NyA0LjUgNDUgMCAzMiAwWiIvPgogIDxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE5IDE0aDI2YTkgOSAwIDAgMSA5IDl2MTRhOSA5IDAgMCAxLTkgOUgzMUwyMCA1M3EtMiAxLTItMXYtNmE5IDkgMCAwIDEtOC05VjIzYTkgOSAwIDAgMSA5LTlabTIgOGEyLjUgMi41IDAgMCAwIDAgNWgyMmEyLjUgMi41IDAgMCAwIDAtNVptMCAxMWEyLjUgMi41IDAgMCAwIDAgNWgxMmEyLjUgMi41IDAgMCAwIDAtNVptMjIgMGEyLjUgMi41IDAgMSAwIDAgNSAyLjUgMi41IDAgMSAwIDAtNVoiLz4KPC9zdmc+Cg==" width="36" height="36" alt=""><span class="sr-only">简</span></span><strong>简句</strong><span class="brand-sub">字幕文案工作台</span></div><span class="privacy"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3"/></svg>文本仅在本机处理</span></header>
   <main>
     <div class="intro"><p>粘贴文案 → 执行一项操作 → 检查并微调 → 继续处理</p></div>
     <div class="workspace">
       <section class="editor panel" aria-labelledby="editor-title">
-        <div class="editor-head"><div><h2 id="editor-title">文案编辑</h2><span class="stats" id="textStats">0 字 · 0 行</span></div><div class="toolbar"><button id="undo" disabled title="撤销（⌘Z / Ctrl+Z）">撤销</button><button id="redo" disabled title="重做（⌘⇧Z / Ctrl+Shift+Z）">重做</button><span class="toolbar-divider"></span><button id="clear">清空</button><button class="primary" id="copy" disabled>复制全文</button></div></div>
+        <div class="editor-head"><div><h2 id="editor-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M10 14l1-4 8-8 3 3-8 8-4 1Z"/></svg>文案编辑</h2><span class="stats" id="textStats">0 字 · 0 行</span></div><div class="toolbar"><button id="undo" disabled title="撤销（⌘Z / Ctrl+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5-6 6 6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销</button><button id="redo" disabled title="重做（⌘⇧Z / Ctrl+Shift+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg>重做</button><span class="toolbar-divider"></span><button id="clear"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 14q0 1 2 1h6q2 0 2-1l1-14M10 10v7m4-7v7"/></svg>清空</button><button class="primary" id="copy" disabled><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2Zm-6 8V5q0-2 2-2h10"/></svg>复制全文</button></div></div>
         <label class="sr-only" for="source">文案，可直接编辑</label>
         <textarea id="source" class="text-editor" spellcheck="false" placeholder="在这里粘贴 TXT 剧本文案…&#10;&#10;右侧每项操作都独立执行，处理结果直接显示在这里。&#10;随时检查、修改，再选择下一项操作。"></textarea>
         <div class="editor-foot"><span>可直接编辑 · 操作后可撤销</span><span id="historyStatus">未修改</span></div>
         <div id="notice" class="notice" role="status" aria-live="polite">从右侧选择一项操作开始。</div>
       </section>
       <aside class="rules panel" aria-labelledby="rules-title">
-        <div class="rules-head"><h2 id="rules-title">文本操作</h2><span>每次仅执行所选一项</span></div>
+        <div class="rules-head"><h2 id="rules-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>文本操作</h2><span>每次仅执行所选一项</span></div>
         <section class="rule"><h3><span>01</span>移除空行</h3><p class="hint">移除空白行，包括只有空格或制表符的行。</p><div class="rule-action"><button data-action="empty">执行</button></div></section>
         <section class="rule"><h3><span>02</span>移除指定开头的行</h3><label for="prefixes">行前缀 <span class="muted">每次输入一个</span></label><input id="prefixes" type="text" placeholder="例如：旁白：" spellcheck="false"><div class="rule-action"><label class="check-row"><input type="checkbox" id="ignoreIndent" checked>忽略行首空格</label><button data-action="prefix">执行</button></div></section>
         <section class="rule"><h3><span>03</span>替换文本</h3><div class="field-pair"><div><label for="replaceFrom">查找内容</label><input id="replaceFrom" type="text" placeholder="例如：老板：" spellcheck="false"></div><div><label for="replaceTo">替换为 <span class="muted">可留空</span></label><input id="replaceTo" type="text" placeholder="留空则删除" spellcheck="false"></div></div><div class="rule-action"><p class="hint">替换全部普通文本匹配。</p><button data-action="replace">执行</button></div></section>
         <section class="rule"><h3><span>04</span>移除指定片段</h3><div class="field-pair"><div><label for="rangeStart">开始标记</label><input id="rangeStart" type="text" placeholder="例如：【" spellcheck="false"></div><div><label for="rangeEnd">结束标记</label><input id="rangeEnd" type="text" placeholder="例如：】" spellcheck="false"></div></div><div class="rule-action"><p class="hint">包含首尾标记，可跨行，不处理嵌套。</p><button data-action="range">执行</button></div></section>
-        <section class="rule"><h3><span>05</span>按标点切分短句</h3><label for="splitPunctuation">切句标点 <span class="muted">连续输入，无需分隔</span></label><input id="splitPunctuation" type="text" value="，。！？；,.!?;" spellcheck="false"><div class="split-options"><label for="minimum">最少字数 <input id="minimum" type="number" min="1" max="10000" value="10"> 字</label><label class="check-row"><input id="keep" type="checkbox" checked>保留句末标点</label></div><p class="hint">达标后遇到标点才切分，短尾并回前句；原有换行保留。</p><div class="rule-action"><button data-action="split">执行</button></div></section>
+        <section class="rule"><h3><span>05</span>按标点切分短句</h3><label for="splitPunctuation">切句标点 <span class="muted">连续输入，无需分隔</span></label><input id="splitPunctuation" type="text" value="，。！？；,.!?;" spellcheck="false"><div class="split-options"><label for="minimum">最少字数 <input id="minimum" type="number" inputmode="numeric" min="1" max="10000" value="10"> 字</label><label class="check-row"><input id="keep" type="checkbox" checked>保留句末标点</label></div><p class="hint">达标后遇到标点才切分，短尾并回前句；原有换行保留。</p><div class="rule-action"><button data-action="split">执行</button></div></section>
         <section class="rule"><h3><span>06</span>去除句末标点</h3><label for="stripPunctuation">要去除的符号</label><input id="stripPunctuation" type="text" value="，。！？；：、,.!?;:" spellcheck="false"><div class="rule-action"><p class="hint">只处理每行结尾，保留句中标点。</p><button data-action="strip">执行</button></div></section>
         <details class="rule-help"><summary>匹配与字数说明</summary><p>所有匹配为区分大小写的普通文本。每次执行只应用当前一项，其他设置不会生效。移除片段或替换后产生的空行会保留，需要时手动执行「移除空行」。</p><p>字数不计空白、标点；汉字、字母、数字各计 1 字，组合 emoji 按 1 字计算。原有换行不合并，整行不足 n 字时保留。未闭合片段保留并提示；不处理嵌套。</p><p>连续标点和其后的右引号作为一组切分。不保留句末标点时只移除切分后行末的指定标点，合并到句中的标点保留。去除句末标点也识别右引号内的标点。</p></details>
       </aside>
@@ -185,9 +529,48 @@
   const editor = $('source'), engine = window.SubtitleEngine;
   const history = new window.TextHistory(view());
   const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点' };
-  let statsTimer;
+  const initialNotice = $('notice').textContent;
+  let statsTimer, invalidField;
+  const fields = {
+    prefix: ['prefixes'],
+    replace: ['replaceFrom'],
+    range: ['rangeStart', 'rangeEnd'],
+    split: ['splitPunctuation', 'minimum'],
+    strip: ['stripPunctuation']
+  };
+  function clearError() {
+    if (!invalidField) return;
+    invalidField.removeAttribute('aria-invalid');
+    invalidField.removeAttribute('aria-describedby');
+    invalidField = null;
+  }
+  function flagField(action) {
+    const id = fields[action]?.find(name => {
+      const value = $(name).value;
+      if (name === 'minimum') {
+        const n = Number(value);
+        return !Number.isInteger(n) || n < 1 || n > 10000;
+      }
+      if (['replaceFrom', 'rangeStart', 'rangeEnd'].includes(name)) return !value;
+      return !value.trim();
+    });
+    if (!id) return;
+    invalidField = $(id);
+    invalidField.setAttribute('aria-invalid', 'true');
+    invalidField.setAttribute('aria-describedby', 'notice');
+    invalidField.focus();
+  }
+  for (const id of Object.values(fields).flat()) {
+    $(id).addEventListener('input', () => {
+      if (invalidField === $(id)) notify(initialNotice);
+    });
+  }
   function view() { return { text: editor.value, start: editor.selectionStart, end: editor.selectionEnd, scroll: editor.scrollTop }; }
-  function notify(message, type = '') { $('notice').textContent = message; $('notice').className = 'notice ' + type; }
+  function notify(message, type = '') {
+    clearError();
+    $('notice').textContent = message;
+    $('notice').className = 'notice ' + type;
+  }
   function refresh(immediate = false) {
     $('undo').disabled = !history.canUndo;
     $('redo').disabled = !history.canRedo;
@@ -242,7 +625,10 @@
       $('historyStatus').textContent = changed ? `最近操作：${titles[action]}` : '文本未变化';
       const message = changed ? `已执行「${titles[action]}」。${result.text ? '请检查并微调，再选择下一项操作。' : '当前文本已清空，可点击「撤销」恢复。'}` : `已执行「${titles[action]}」，没有需要修改的内容。`;
       notify(message + (result.warnings.length ? ' ' + result.warnings.join(' ') : ''), result.warnings.length ? 'warn' : '');
-    } catch (error) { notify(error.message || '执行失败，请检查参数。', 'error'); }
+    } catch (error) {
+      notify(error.message || '执行失败，请检查参数。', 'error');
+      flagField(action);
+    }
   }
   document.querySelectorAll('[data-action]').forEach(button => {
     const action = button.dataset.action;

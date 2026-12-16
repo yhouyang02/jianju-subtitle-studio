@@ -4,9 +4,48 @@
   const editor = $('source'), engine = window.SubtitleEngine;
   const history = new window.TextHistory(view());
   const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点' };
-  let statsTimer;
+  const initialNotice = $('notice').textContent;
+  let statsTimer, invalidField;
+  const fields = {
+    prefix: ['prefixes'],
+    replace: ['replaceFrom'],
+    range: ['rangeStart', 'rangeEnd'],
+    split: ['splitPunctuation', 'minimum'],
+    strip: ['stripPunctuation']
+  };
+  function clearError() {
+    if (!invalidField) return;
+    invalidField.removeAttribute('aria-invalid');
+    invalidField.removeAttribute('aria-describedby');
+    invalidField = null;
+  }
+  function flagField(action) {
+    const id = fields[action]?.find(name => {
+      const value = $(name).value;
+      if (name === 'minimum') {
+        const n = Number(value);
+        return !Number.isInteger(n) || n < 1 || n > 10000;
+      }
+      if (['replaceFrom', 'rangeStart', 'rangeEnd'].includes(name)) return !value;
+      return !value.trim();
+    });
+    if (!id) return;
+    invalidField = $(id);
+    invalidField.setAttribute('aria-invalid', 'true');
+    invalidField.setAttribute('aria-describedby', 'notice');
+    invalidField.focus();
+  }
+  for (const id of Object.values(fields).flat()) {
+    $(id).addEventListener('input', () => {
+      if (invalidField === $(id)) notify(initialNotice);
+    });
+  }
   function view() { return { text: editor.value, start: editor.selectionStart, end: editor.selectionEnd, scroll: editor.scrollTop }; }
-  function notify(message, type = '') { $('notice').textContent = message; $('notice').className = 'notice ' + type; }
+  function notify(message, type = '') {
+    clearError();
+    $('notice').textContent = message;
+    $('notice').className = 'notice ' + type;
+  }
   function refresh(immediate = false) {
     $('undo').disabled = !history.canUndo;
     $('redo').disabled = !history.canRedo;
@@ -61,7 +100,10 @@
       $('historyStatus').textContent = changed ? `最近操作：${titles[action]}` : '文本未变化';
       const message = changed ? `已执行「${titles[action]}」。${result.text ? '请检查并微调，再选择下一项操作。' : '当前文本已清空，可点击「撤销」恢复。'}` : `已执行「${titles[action]}」，没有需要修改的内容。`;
       notify(message + (result.warnings.length ? ' ' + result.warnings.join(' ') : ''), result.warnings.length ? 'warn' : '');
-    } catch (error) { notify(error.message || '执行失败，请检查参数。', 'error'); }
+    } catch (error) {
+      notify(error.message || '执行失败，请检查参数。', 'error');
+      flagField(action);
+    }
   }
   document.querySelectorAll('[data-action]').forEach(button => {
     const action = button.dataset.action;

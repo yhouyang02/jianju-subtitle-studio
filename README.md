@@ -52,10 +52,12 @@
 项目使用原生 HTML、CSS 和 JavaScript，无第三方运行时依赖。开发和测试需要 Node.js 20 或更高版本，无需运行 `npm install`。
 
 ```bash
-git clone https://github.com/yhouyang02/jianju-subtitle-studio.git
+git clone --recurse-submodules https://github.com/yhouyang02/jianju-subtitle-studio.git
 cd jianju-subtitle-studio
 npm start
 ```
+
+参与界面设计前，请先阅读 [AGENTS.md](AGENTS.md)。已有工作副本可运行 `git submodule update --init --recursive` 获取设计指南。子模块只供设计审查使用，运行、打包和部署时都不需要加载它。
 
 打开 [本地工作台](http://127.0.0.1:4173)。修改 `web/` 中的源码后刷新页面即可预览。提交前运行：
 
