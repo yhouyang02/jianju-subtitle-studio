@@ -1,4 +1,4 @@
-name: 简句 3.0 预览版归档与 RC3 验收
+name: 简句 RC3 浏览器验收
 on:
   push:
     branches: [design/v3.0]
@@ -55,15 +55,20 @@ jobs:
             start=state()
             rules=page.locator('.rules')
             box=rules.bounding_box()
-            page.mouse.move(box['x']+24,box['y']+45)
-            for delta in (1850,1350,-2100,-2100):
+            page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2)
+            print('scroll check:',box,rules.evaluate('e=>[e.scrollTop,e.clientHeight,e.scrollHeight]'),flush=True)
+            page.wait_for_timeout(200)
+            for delta in (4000,1350,-4000,-2100):
              page.mouse.wheel(0,delta)
-             page.wait_for_timeout(250)
+             print('wheel',delta,rules.evaluate('e=>e.scrollTop'),flush=True)
+             page.wait_for_function("""down=>{const e=document.querySelector('.rules');return down?e.scrollTop>0 && e.scrollHeight-e.clientHeight-e.scrollTop<=1:e.scrollTop===0}""",arg=delta>0,timeout=5000)
+             page.wait_for_timeout(140)
              assert start==state(),(start,state())
              if delta>0:assert rules.evaluate('e=>e.scrollTop')>0
             assert rules.evaluate('e=>e.scrollTop')==0
             rules.evaluate("e=>e.focus({preventScroll:true})")
             page.keyboard.press('End')
+            page.wait_for_function("()=>document.querySelector('.rules').scrollTop>0",timeout=5000)
             page.wait_for_timeout(360)
             assert rules.evaluate('e=>e.scrollTop')>0
             assert start==state(),(start,state())
@@ -123,63 +128,3 @@ jobs:
            assert not errors,errors
            b.close()
           PY
-  previews:
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: a534cb54d17926949c22bcb32f525caedc48ee19
-          persist-credentials: false
-      - name: Package RC1
-        run: |
-          bash scripts/package-release.sh
-          cd dist
-          for kind in offline web; do
-            mv "jianju-v3.0.0-rc.1-$kind.zip" "jianju-v3.0.0-rc1-$kind.zip"
-          done
-          sha256sum jianju-v3.0.0-rc1-*.zip > SHA256SUMS.txt
-          sha256sum -c SHA256SUMS.txt
-          unzip -t jianju-v3.0.0-rc1-offline.zip
-          unzip -t jianju-v3.0.0-rc1-web.zip
-      - name: Publish RC1
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          简句 3.0 首个界面预览版。新增深色外观和字幕气泡图标，改进键盘焦点与输入错误提示。六项操作仍可逐项执行。
-
-          本次补发保留当时的界面，页脚仍显示 v2.1。请以标签 v3.0.0-rc1 为准。离线使用请解压 offline 包并打开 `jianju.html`；自行部署请下载 web 包。日常使用推荐[最新正式版](https://github.com/yhouyang02/jianju-subtitle-studio/releases/latest)。
-          NOTES
-          gh release create v3.0.0-rc1 --repo "$GITHUB_REPOSITORY" --target a534cb54d17926949c22bcb32f525caedc48ee19 --prerelease --latest=false \
-            --title '简句 v3.0.0-rc1 · 字幕文案工作台（预览版）' --notes-file "$RUNNER_TEMP/notes.md" \
-            dist/jianju-v3.0.0-rc1-*.zip dist/SHA256SUMS.txt
-      - uses: actions/checkout@v4
-        with:
-          ref: 831d62f8f3b747bdce742f0ea262a6a00209a36f
-          persist-credentials: false
-      - name: Package RC2
-        run: |
-          bash scripts/package-release.sh
-          cd dist
-          for kind in offline web; do
-            mv "jianju-v3.0.0-rc.2-$kind.zip" "jianju-v3.0.0-rc2-$kind.zip"
-          done
-          sha256sum jianju-v3.0.0-rc2-*.zip > SHA256SUMS.txt
-          sha256sum -c SHA256SUMS.txt
-          unzip -t jianju-v3.0.0-rc2-offline.zip
-          unzip -t jianju-v3.0.0-rc2-web.zip
-      - name: Publish RC2
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          简句 3.0 第二个界面预览版。恢复 v2.1 的桌面字号，左右两栏独立滚动，柔化控件配色并增加标题栏留白。
-
-          本次补发保留当时的界面，页脚仍显示 v2.1。请以标签 v3.0.0-rc2 为准。离线使用请解压 offline 包并打开 `jianju.html`；自行部署请下载 web 包。日常使用推荐[最新正式版](https://github.com/yhouyang02/jianju-subtitle-studio/releases/latest)。
-          NOTES
-          gh release create v3.0.0-rc2 --repo "$GITHUB_REPOSITORY" --target 831d62f8f3b747bdce742f0ea262a6a00209a36f --prerelease --latest=false \
-            --title '简句 v3.0.0-rc2 · 字幕文案工作台（预览版）' --notes-file "$RUNNER_TEMP/notes.md" \
-            dist/jianju-v3.0.0-rc2-*.zip dist/SHA256SUMS.txt
