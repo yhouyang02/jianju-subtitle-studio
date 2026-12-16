@@ -318,6 +318,10 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
   }
+  /* Reserve the three tracks even when a host or extension adds a body child. */
+  body > .topbar { grid-area: 1 / 1; }
+  body > main { grid-area: 2 / 1; }
+  body > footer { grid-area: 3 / 1; }
   main {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);

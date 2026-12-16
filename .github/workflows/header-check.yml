@@ -1,0 +1,82 @@
+name: 标题栏布局回归检查
+on:
+  push:
+    branches: ['fix/desktop-header-grid']
+    paths: ['.github/workflows/header-check.yml']
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Test desktop grid and mobile flow
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.56.0
+          "$RUNNER_TEMP/qa/bin/python" -u - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from subprocess import check_output
+          
+          sample = """() => {
+           const box=s=>document.querySelector(s).getBoundingClientRect()
+           const top=s=>Math.round(box(s).top*10)/10
+           return [getComputedStyle(document.body).gridTemplateRows,box('.topbar').bottom,top('main'),top('.intro'),top('.workspace'),top('footer'),box('footer').bottom,Math.round(box('.brand').top),document.documentElement.scrollWidth]
+          }"""
+          with sync_playwright() as pw:
+           import shutil
+           b=pw.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True)
+           p=b.new_page(viewport={"width":1210,"height":584})
+           p.set_default_timeout(5000)
+           old=check_output(["git","show","HEAD^:jianju.html"],text=True)
+           p.set_content(old)
+           print('original',p.evaluate(sample))
+           for case in ['prepend','before-main','append','comment','fixed','hidden','pseudo','two','text','absolute-header']:
+            p.set_content(old)
+            p.evaluate("""mode=>{
+              const d=document.createElement('div')
+              if(mode==='prepend')document.body.prepend(d)
+              if(mode==='before-main')document.querySelector('main').before(d)
+              if(mode==='append')document.body.append(d)
+              if(mode==='two')document.body.prepend(d,document.createElement('div'))
+              if(mode==='comment')document.body.prepend(document.createComment('x'))
+              if(mode==='fixed'){d.style.position='fixed';document.body.prepend(d)}
+              if(mode==='hidden'){d.hidden=true;document.body.prepend(d)}
+              if(mode==='pseudo'){d=document.createElement('style');d.textContent='body::before{content:""}';document.head.append(d)}
+              if(mode==='text')document.body.prepend('x')
+              if(mode==='absolute-header')document.querySelector('.topbar').style.position='absolute'
+            }""".replace("const d=","let d="))
+            print('baseline',case,p.evaluate(sample),flush=True)
+           for i,(w,h) in enumerate([(1210,584),(1908,920),(1366,768),(1280,720),(1024,560),(820,520),(761,490),(390,844),(320,568)]):
+            p.set_viewport_size({'width':w,'height':h})
+            p.emulate_media(color_scheme='dark' if i%2 else 'light')
+            for f in ['web/index.html','jianju.html']:
+             p.goto(Path(f).resolve().as_uri())
+             clean=p.evaluate(sample)
+             assert clean[1]<=clean[2]<=clean[3]<clean[4]<clean[5] and clean[-1]<=w,clean
+             if w<=760:
+              assert clean[6]>h
+              continue
+             p.evaluate("""()=>{document.body.prepend(document.createElement('div'));document.querySelector('main').before(document.createElement('span'));document.body.append(document.createElement('div'))}""")
+             after=p.evaluate(sample)
+             assert clean[1:]==after[1:] and after[6]<=h+1,(clean,after)
+             p.locator('#source').fill('字幕示例，长文校对。\n'*150)
+             p.locator('#source').evaluate("e=>{e.setSelectionRange(520,530);e.scrollTop=1200}")
+             p.wait_for_timeout(180)
+             def state():return p.locator('#source').evaluate("e=>[window.scrollY,e.getBoundingClientRect().top,e.scrollTop,e.selectionStart,e.selectionEnd]")
+             start=state()
+             box=p.locator('.rules').bounding_box()
+             p.mouse.move(box['x']+60,box['y']+60)
+             p.wait_for_timeout(100)
+             for delta in [3600,-3600]:
+              p.mouse.wheel(0,delta)
+              p.wait_for_function("down=>{const e=document.querySelector('.rules');return down?e.scrollTop>0&&e.scrollHeight-e.clientHeight-e.scrollTop<=1:e.scrollTop===0}",arg=delta>0)
+              assert start==state(),(start,state())
+            print('checked',w,h,clean,flush=True)
+           b.close()
+          PY
