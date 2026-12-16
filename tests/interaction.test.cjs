@@ -1,0 +1,90 @@
+// Exercise actual UI event handlers against a small DOM adapter; no browser needed.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const E = require('../web/engine.js');
+const History = require('../web/history.js');
+function setup() {
+  const html = fs.readFileSync(path.join(__dirname, '../web/index.html'), 'utf8');
+  class Element {
+    constructor(tag, attrs) {
+      this.tag = tag; this.attrs = attrs; this.value = attrs.value || ''; this.checked = 'checked' in attrs;
+      this.selectionStart = this.selectionEnd = this.scrollTop = 0; this.events = {}; this.dataset = {}; this.disabled = false;
+      if (attrs['data-action']) this.dataset.action = attrs['data-action'];
+    }
+    addEventListener(type, fn) { (this.events[type] ||= []).push(fn); }
+    fire(type, event = {}) { for (const fn of this.events[type] || []) fn({ target: this, preventDefault() {}, ...event }); }
+    setAttribute(key, value) { this.attrs[key] = value; }
+    focus() {}
+    select() { this.setSelectionRange(0, this.value.length); }
+    setSelectionRange(a, b) { this.selectionStart = a; this.selectionEnd = b; }
+    matches() { return ['input', 'textarea'].includes(this.tag); }
+  }
+  const ids = {}, buttons = [];
+  for (const match of html.matchAll(/<(\w+)\b([^>]*)>/g)) {
+    const attrs = {};
+    for (const a of match[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g)) attrs[a[1]] = a[2] ?? '';
+    if (attrs.id || attrs['data-action']) {
+      const el = new Element(match[1], attrs);
+      if (attrs.id) ids[attrs.id] = el;
+      if (attrs['data-action']) buttons.push(el);
+    }
+  }
+  const doc = new Element('document', {});
+  doc.getElementById = id => { assert.ok(ids[id], 'Missing DOM ID ' + id); return ids[id]; };
+  doc.querySelectorAll = selector => { assert.equal(selector, '[data-action]'); return buttons; };
+  doc.execCommand = () => false;
+  const copied = [];
+  const context = { document: doc, window: { SubtitleEngine: E, TextHistory: History }, navigator: { clipboard: { writeText: async text => { copied.push(text); } } }, setTimeout: () => 1, clearTimeout() {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8'), context);
+  const type = text => { ids.source.fire('beforeinput', { inputType: 'insertFromPaste' }); ids.source.value = text; ids.source.fire('input', { inputType: 'insertFromPaste' }); };
+  const execute = action => buttons.find(b => b.dataset.action === action).fire('click');
+  return { ids, doc, buttons, type, execute, copied, html };
+}
+test('单一可编辑文本框，六个独立按钮，移除示例与批量入口', () => {
+  const ui = setup();
+  assert.equal(ui.buttons.length, 6);
+  assert.equal(ui.ids.prefixes.tag, 'input');
+  assert.equal(ui.ids.prefixes.attrs.type, 'text');
+  assert.ok(!ui.html.includes('整理一句，检查一句。'));
+  assert.ok(ui.html.includes('<span>无需登录 · 无需联网 · 不保存文案</span><span>字幕文案工作台v2.1</span>'));
+  assert.equal(ui.ids.source.attrs.readonly, undefined);
+  for (const id of ['output', 'example', 'process', 'prefixOn']) assert.equal(ui.ids[id], undefined);
+  assert.ok(ui.html.indexOf('id="source"') < ui.html.indexOf('id="rules-title"'));
+});
+test('执行→手动微调→另一操作；每步直接更新，撤销重做准确', () => {
+  const { ids, type, execute } = setup();
+  type('旁白：不要\n\n老板：你好。世界。');
+  ids.prefixes.value = '旁白：'; ids.replaceFrom.value = '老板：'; ids.replaceTo.value = '';
+  execute('prefix'); assert.equal(ids.source.value, '\n老板：你好。世界。');
+  type('\n老板：您好。世界。');
+  execute('replace'); assert.equal(ids.source.value, '\n您好。世界。');
+  ids.undo.fire('click'); assert.equal(ids.source.value, '\n老板：您好。世界。');
+  ids.undo.fire('click'); assert.equal(ids.source.value, '\n老板：你好。世界。');
+  ids.redo.fire('click'); assert.equal(ids.source.value, '\n老板：您好。世界。');
+  execute('empty'); assert.equal(ids.source.value, '老板：您好。世界。');
+});
+test('未填写其他规则不阻止当前操作，参数错误不修改文本或历史', () => {
+  const { ids, type, execute } = setup();
+  type('【说明】\n甲。'); ids.rangeStart.value = '【'; ids.rangeEnd.value = '】';
+  execute('range'); assert.equal(ids.source.value, '\n甲。');
+  execute('replace'); assert.equal(ids.source.value, '\n甲。'); assert.equal(ids.notice.className, 'notice error');
+  ids.undo.fire('click'); assert.equal(ids.source.value, '【说明】\n甲。');
+});
+test('切句和句末符号操作保持独立；可复制当前手调文本', async () => {
+  const { ids, type, execute, copied } = setup();
+  type('你好。世界。'); ids.minimum.value = '2';
+  execute('split'); assert.equal(ids.source.value, '你好。\n世界。');
+  execute('strip'); assert.equal(ids.source.value, '你好\n世界');
+  type('你好\n世界呀'); ids.copy.fire('click');
+  await Promise.resolve(); assert.equal(copied[0], '你好\n世界呀');
+});
+test('清空可撤销；文本编辑区快捷键由统一历史接管，参数输入保持原生撤销', () => {
+  const { ids, doc, type } = setup();
+  type('原文'); ids.clear.fire('click'); assert.equal(ids.source.value, '');
+  doc.fire('keydown', { target: ids.source, key: 'z', metaKey: true }); assert.equal(ids.source.value, '原文');
+  doc.fire('keydown', { target: ids.replaceFrom, key: 'z', metaKey: true }); assert.equal(ids.source.value, '原文');
+  doc.fire('keydown', { target: ids.source, key: 'z', metaKey: true, shiftKey: true }); assert.equal(ids.source.value, '');
+});

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="中文剧本字幕整理工具。每次执行一项操作，在同一文本框中检查、修改和继续处理。">
+  <meta name="color-scheme" content="light">
+  <title>简句 · 字幕文案工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23265749'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='40' fill='white'%3E简%3C/text%3E%3C/svg%3E">
+  <style>
+:root{--bg:#f5f6f3;--ink:#263a30;--muted:#768078;--line:#dce2dc;--accent:#265749;--soft:#edf3ed}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #cbd5cd;background:#fff;border-radius:3px;color:var(--ink);padding:5px 14px;font-size:14px;white-space:nowrap}button:hover:not(:disabled){background:var(--soft);border-color:#779585}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,summary:focus-visible{outline:2px solid #458773;outline-offset:2px}input:focus,textarea:focus{outline:2px solid #458773;outline-offset:-1px}.primary{background:var(--accent);border-color:var(--accent);color:white}.primary:hover:not(:disabled){background:#1c4539;color:white}.topbar{height:65px;padding:0 32px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#fcfdfb}.brand{display:flex;align-items:center;gap:12px}.brand-icon{display:grid;place-items:center;width:30px;height:30px;background:var(--accent);color:white;font-size:18px;border-radius:3px}.brand strong{font-size:21px;letter-spacing:1px}.brand-sub{color:var(--muted);font-size:12px;border-left:1px solid var(--line);padding-left:14px;margin-left:3px}.privacy{font-size:11px;color:#637568;display:flex;align-items:center;gap:7px}.privacy i{width:6px;height:6px;border-radius:50%;background:#64866a}main{max-width:1800px;margin:auto;padding:24px 32px}.intro{display:flex;align-items:baseline;gap:20px;margin-bottom:18px}.intro p{font-size:14px;color:var(--muted);margin:0}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 375px;gap:20px;align-items:start}.panel{border:1px solid var(--line);border-radius:3px;background:#fff;overflow:hidden}h2{font-size:16px;font-weight:600;margin:0}.editor{position:sticky;top:16px}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}.editor-head>div:first-child{display:flex;align-items:center;gap:14px}.stats{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.toolbar{display:flex;gap:7px;align-items:center}.toolbar-divider{height:15px;background:var(--line);width:1px;margin:0 2px}.text-editor{display:block;border:0;border-radius:0;resize:vertical;width:100%;height:max(480px,calc(100dvh - 290px));min-height:260px;padding:20px 22px;color:#2c4034;background:#fff;font-size:15px;line-height:1.95;tab-size:4;overflow:auto}.text-editor::placeholder{color:#a0a9a0}.editor-foot{display:flex;justify-content:space-between;gap:12px;padding:9px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.notice{padding:10px 18px;font-size:14px;border-top:1px solid var(--line);background:#f8faf6;min-height:41px;overflow-wrap:anywhere}.notice.error{color:#a83b2c;background:#fff7f4}.notice.warn{color:#896020;background:#fffbf1}.rules-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);gap:8px}.rules-head>span{font-size:13px;color:var(--muted)}.rule{padding:13px 16px;border-bottom:1px solid var(--line)}.rule h3{font-size:15px;font-weight:600;display:flex;gap:10px;align-items:center;margin:0 0 9px}.rule h3>span{font-size:12px;font-weight:400;color:#879187;font-variant-numeric:tabular-nums}.rule label{display:block;font-size:13px;margin-bottom:5px;color:#56665a}.muted{color:#929a90;font-size:12px}.rule input[type=text],.rule textarea{width:100%;padding:6px 8px;background:#fff;border:1px solid #d7dfd7;border-radius:2px;color:var(--ink);font-size:14px}.rule textarea{resize:vertical;min-height:52px;display:block}.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field-pair>div{min-width:0}.rule-action{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;min-height:29px}.rule-action>button{margin-left:auto;flex-shrink:0;min-width:64px;color:var(--accent);border-color:#aabeb0}.hint{font-size:13px;color:var(--muted);margin:0;line-height:1.7}.rule-action .hint{flex:1}.rule .check-row{display:flex;align-items:center;gap:6px;font-size:13px;margin:0;cursor:pointer;white-space:nowrap}.check-row input{margin:0;accent-color:var(--accent)}.split-options{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:10px 0}.split-options>label:first-child{display:flex;align-items:center;gap:5px;margin:0;white-space:nowrap}.split-options input[type=number]{width:57px;border:1px solid var(--line);border-radius:2px;padding:3px 4px;font-size:14px}.rule-help{padding:12px 16px;font-size:13px;color:var(--muted)}.rule-help summary{cursor:pointer;color:#566d5a}.rule-help p{margin:9px 0 0}footer{max-width:1800px;margin:auto;padding:6px 32px 22px;display:flex;justify-content:space-between;font-size:10px;color:#8a9589}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(min-width:1500px){.workspace{grid-template-columns:minmax(0,1fr) 410px}}@media(max-width:1100px){main{padding:20px}.topbar{padding:0 20px}.workspace{grid-template-columns:minmax(0,1fr) 340px;gap:14px}.intro{display:block}.intro p{margin-top:5px}.editor-head{flex-wrap:wrap;padding:12px}.toolbar{margin-left:auto}.text-editor{padding:18px}.editor-foot{flex-wrap:wrap;padding:8px 12px}.split-options{gap:8px}.split-options input[type=number]{width:48px}}@media(max-width:760px){.workspace{grid-template-columns:1fr}.editor{position:static}.text-editor{height:420px;min-height:220px}.brand-sub{display:none}.intro p{font-size:14px}.editor-head>div:first-child{gap:10px}main{padding:18px 14px}.topbar{padding:0 14px;height:58px}.privacy{font-size:10px}.toolbar{gap:5px}.toolbar button{padding:5px 10px}.rules{margin-top:2px}.rule{padding:14px 16px}footer{padding:4px 14px 18px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+</style>
+  
+  
+  
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="brand-icon">简</span><strong>简句</strong><span class="brand-sub">字幕文案工作台</span></div><span class="privacy"><i></i>文本仅在本机处理</span></header>
+  <main>
+    <div class="intro"><p>粘贴文案 → 执行一项操作 → 检查并微调 → 继续处理</p></div>
+    <div class="workspace">
+      <section class="editor panel" aria-labelledby="editor-title">
+        <div class="editor-head"><div><h2 id="editor-title">文案编辑</h2><span class="stats" id="textStats">0 字 · 0 行</span></div><div class="toolbar"><button id="undo" disabled title="撤销（⌘Z / Ctrl+Z）">撤销</button><button id="redo" disabled title="重做（⌘⇧Z / Ctrl+Shift+Z）">重做</button><span class="toolbar-divider"></span><button id="clear">清空</button><button class="primary" id="copy" disabled>复制全文</button></div></div>
+        <label class="sr-only" for="source">文案，可直接编辑</label>
+        <textarea id="source" class="text-editor" spellcheck="false" placeholder="在这里粘贴 TXT 剧本文案…&#10;&#10;右侧每项操作都独立执行，处理结果直接显示在这里。&#10;随时检查、修改，再选择下一项操作。"></textarea>
+        <div class="editor-foot"><span>可直接编辑 · 操作后可撤销</span><span id="historyStatus">未修改</span></div>
+        <div id="notice" class="notice" role="status" aria-live="polite">从右侧选择一项操作开始。</div>
+      </section>
+      <aside class="rules panel" aria-labelledby="rules-title">
+        <div class="rules-head"><h2 id="rules-title">文本操作</h2><span>每次仅执行所选一项</span></div>
+        <section class="rule"><h3><span>01</span>移除空行</h3><p class="hint">移除空白行，包括只有空格或制表符的行。</p><div class="rule-action"><button data-action="empty">执行</button></div></section>
+        <section class="rule"><h3><span>02</span>移除指定开头的行</h3><label for="prefixes">行前缀 <span class="muted">每次输入一个</span></label><input id="prefixes" type="text" placeholder="例如：旁白：" spellcheck="false"><div class="rule-action"><label class="check-row"><input type="checkbox" id="ignoreIndent" checked>忽略行首空格</label><button data-action="prefix">执行</button></div></section>
+        <section class="rule"><h3><span>03</span>替换文本</h3><div class="field-pair"><div><label for="replaceFrom">查找内容</label><input id="replaceFrom" type="text" placeholder="例如：老板：" spellcheck="false"></div><div><label for="replaceTo">替换为 <span class="muted">可留空</span></label><input id="replaceTo" type="text" placeholder="留空则删除" spellcheck="false"></div></div><div class="rule-action"><p class="hint">替换全部普通文本匹配。</p><button data-action="replace">执行</button></div></section>
+        <section class="rule"><h3><span>04</span>移除指定片段</h3><div class="field-pair"><div><label for="rangeStart">开始标记</label><input id="rangeStart" type="text" placeholder="例如：【" spellcheck="false"></div><div><label for="rangeEnd">结束标记</label><input id="rangeEnd" type="text" placeholder="例如：】" spellcheck="false"></div></div><div class="rule-action"><p class="hint">包含首尾标记，可跨行，不处理嵌套。</p><button data-action="range">执行</button></div></section>
+        <section class="rule"><h3><span>05</span>按标点切分短句</h3><label for="splitPunctuation">切句标点 <span class="muted">连续输入，无需分隔</span></label><input id="splitPunctuation" type="text" value="，。！？；,.!?;" spellcheck="false"><div class="split-options"><label for="minimum">最少字数 <input id="minimum" type="number" min="1" max="10000" value="10"> 字</label><label class="check-row"><input id="keep" type="checkbox" checked>保留句末标点</label></div><p class="hint">达标后遇到标点才切分，短尾并回前句；原有换行保留。</p><div class="rule-action"><button data-action="split">执行</button></div></section>
+        <section class="rule"><h3><span>06</span>去除句末标点</h3><label for="stripPunctuation">要去除的符号</label><input id="stripPunctuation" type="text" value="，。！？；：、,.!?;:" spellcheck="false"><div class="rule-action"><p class="hint">只处理每行结尾，保留句中标点。</p><button data-action="strip">执行</button></div></section>
+        <details class="rule-help"><summary>匹配与字数说明</summary><p>所有匹配为区分大小写的普通文本。每次执行只应用当前一项，其他设置不会生效。移除片段或替换后产生的空行会保留，需要时手动执行「移除空行」。</p><p>字数不计空白、标点；汉字、字母、数字各计 1 字，组合 emoji 按 1 字计算。原有换行不合并，整行不足 n 字时保留。未闭合片段保留并提示；不处理嵌套。</p><p>连续标点和其后的右引号作为一组切分。不保留句末标点时只移除切分后行末的指定标点，合并到句中的标点保留。去除句末标点也识别右引号内的标点。</p></details>
+      </aside>
+    </div>
+  </main>
+  <footer><span>无需登录 · 无需联网 · 不保存文案</span><span>字幕文案工作台v2.1</span></footer>
+<script>
+/* Pure text transformations; shared by the browser and Node's test runner. */
+(function (root) {
+  'use strict';
+  const segmenter = typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter('zh-CN', { granularity: 'grapheme' }) : null;
+  const chars = text => segmenter ? Array.from(segmenter.segment(text), x => x.segment) : Array.from(text);
+  const normalize = text => String(text).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const count = text => chars(text).filter(c => !/^[\s\p{P}]+$/u.test(c)).length;
+  const symbols = text => new Set(Array.from(text).filter(c => !/\s/u.test(c)));
+  const closers = new Set(Array.from('”’」』）》】〕〉〗〙〛"\''));
+
+  function stripEnd(line, punctuation) {
+    const set = symbols(punctuation);
+    const a = Array.from(line.trimEnd());
+    let end = a.length;
+    while (end && closers.has(a[end - 1]) && !set.has(a[end - 1])) end--;
+    let start = end;
+    while (start && set.has(a[start - 1])) start--;
+    return a.slice(0, start).join('') + a.slice(end).join('');
+  }
+
+  function removeRange(text, start, end) {
+    let cursor = 0, output = '', removed = 0;
+    while (cursor < text.length) {
+      const left = text.indexOf(start, cursor);
+      if (left < 0) break;
+      const right = text.indexOf(end, left + start.length);
+      if (right < 0) break;
+      output += text.slice(cursor, left);
+      cursor = right + end.length;
+      removed++;
+    }
+    return { text: output + text.slice(cursor), removed };
+  }
+
+  function splitLine(line, punctuation, minimum, keep) {
+    if (!line.trim()) return line;
+    const set = symbols(punctuation), a = Array.from(line.trim()), chunks = [];
+    let buffer = '';
+    for (let i = 0; i < a.length; i++) {
+      buffer += a[i];
+      if (!set.has(a[i])) continue;
+      while (i + 1 < a.length && (set.has(a[i + 1]) || closers.has(a[i + 1]))) buffer += a[++i];
+      if (count(buffer) >= minimum) { chunks.push(buffer); buffer = ''; }
+    }
+    if (buffer) {
+      if (count(buffer) < minimum && chunks.length) chunks[chunks.length - 1] += buffer;
+      else chunks.push(buffer);
+    }
+    return chunks.map(chunk => keep ? chunk : stripEnd(chunk, punctuation)).join('\n');
+  }
+
+  // One call applies exactly one action; there is no pipeline API.
+  function execute(input, action, options = {}) {
+    let text = normalize(input);
+    const warnings = [];
+    switch (action) {
+      case 'empty':
+        text = text.split('\n').filter(l => l.trim()).join('\n');
+        break;
+      case 'prefix': {
+        const prefix = normalize(options.values || '').trim();
+        if (!prefix) throw new Error('请填写需要移除的行前缀。');
+        if (/[\r\n]/.test(prefix)) throw new Error('行前缀仅支持单行输入，请每次填写一个前缀。');
+        text = text.split('\n').filter(l => !(options.ignoreIndent ? l.trimStart() : l).startsWith(prefix)).join('\n');
+        break;
+      }
+      case 'replace':
+        if (!options.from) throw new Error('查找内容不能为空。');
+        text = text.split(normalize(options.from)).join(normalize(options.to || ''));
+        break;
+      case 'range': {
+        if (!options.start || !options.end) throw new Error('开始和结束标记都不能为空。');
+        const result = removeRange(text, normalize(options.start), normalize(options.end));
+        text = result.text;
+        if (text.includes(normalize(options.start))) warnings.push('发现未配对的开始标记，相关内容已保留，请核对。');
+        break;
+      }
+      case 'split': {
+        const { punctuation, minimum, keep } = options;
+        if (!symbols(punctuation || '').size) throw new Error('请填写切句标点。');
+        if (!Number.isInteger(minimum) || minimum < 1 || minimum > 10000) throw new Error('最少字数请输入 1–10000 的整数。');
+        text = text.split('\n').map(l => splitLine(l, punctuation, minimum, keep)).join('\n');
+        break;
+      }
+      case 'strip':
+        if (!symbols(options.punctuation || '').size) throw new Error('请填写需要去除的句末符号。');
+        text = text.split('\n').map(l => stripEnd(l, options.punctuation)).join('\n');
+        break;
+      default: throw new Error('未知操作，请选择一项规则。');
+    }
+    return { text, changed: text !== input, warnings };
+  }
+  const api = { execute, count, normalize, splitLine, stripEnd, removeRange };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SubtitleEngine = api;
+})(globalThis);
+
+</script>
+<script>
+/* Bounded in-memory edit history shared by typing, clearing and rule actions. */
+(function (root) {
+  'use strict';
+  class TextHistory {
+    constructor(initial, { maxEntries = 100, maxChars = 6000000 } = {}) {
+      this.items = [{ ...initial }]; this.index = 0;
+      this.maxEntries = maxEntries; this.maxChars = maxChars;
+      this.group = ''; this.time = 0;
+    }
+    get current() { return { ...this.items[this.index] }; }
+    get canUndo() { return this.index > 0; }
+    get canRedo() { return this.index + 1 < this.items.length; }
+    updateView(view) {
+      const item = this.items[this.index];
+      if (view.text === item.text) Object.assign(item, view);
+    }
+    commit(view, group = '', now = Date.now()) {
+      if (view.text === this.items[this.index].text) { this.updateView(view); this.group = ''; return false; }
+      const merge = group && group === this.group && now - this.time < 750 && this.index > 0 && !this.canRedo;
+      this.items = this.items.slice(0, this.index + 1);
+      if (merge) this.items[this.index] = { ...view };
+      else { this.items.push({ ...view }); this.index++; }
+      this.group = group; this.time = now;
+      let chars = this.items.reduce((n, item) => n + item.text.length, 0);
+      while (this.items.length > 2 && (this.items.length > this.maxEntries || chars > this.maxChars)) {
+        chars -= this.items[0].text.length; this.items.shift(); this.index--;
+      }
+      return true;
+    }
+    undo() { this.group = ''; if (this.canUndo) this.index--; return this.current; }
+    redo() { this.group = ''; if (this.canRedo) this.index++; return this.current; }
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = TextHistory;
+  else root.TextHistory = TextHistory;
+})(globalThis);
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const editor = $('source'), engine = window.SubtitleEngine;
+  const history = new window.TextHistory(view());
+  const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点' };
+  let statsTimer;
+  function view() { return { text: editor.value, start: editor.selectionStart, end: editor.selectionEnd, scroll: editor.scrollTop }; }
+  function notify(message, type = '') { $('notice').textContent = message; $('notice').className = 'notice ' + type; }
+  function refresh(immediate = false) {
+    $('undo').disabled = !history.canUndo;
+    $('redo').disabled = !history.canRedo;
+    $('copy').disabled = !editor.value.length;
+    $('clear').disabled = !editor.value.length;
+    document.querySelectorAll('[data-action]').forEach(button => { button.disabled = !editor.value.length; });
+    clearTimeout(statsTimer);
+    const updateStats = () => { $('textStats').textContent = `${engine.count(editor.value).toLocaleString('zh-CN')} 字 · ${editor.value ? engine.normalize(editor.value).split('\n').length.toLocaleString('zh-CN') : 0} 行`; };
+    if (immediate) updateStats(); else statsTimer = setTimeout(updateStats, 120);
+  }
+  function restore(snapshot) {
+    editor.value = snapshot.text;
+    editor.focus();
+    editor.setSelectionRange(snapshot.start, snapshot.end);
+    editor.scrollTop = snapshot.scroll;
+    refresh(true);
+  }
+  function changeText(text) {
+    history.updateView(view());
+    const oldView = view();
+    const next = { text, start: Math.min(oldView.start, text.length), end: Math.min(oldView.end, text.length), scroll: oldView.scroll };
+    const changed = history.commit(next);
+    if (changed) restore(next);
+    return changed;
+  }
+  function undo() {
+    if (!history.canUndo) return;
+    history.updateView(view()); restore(history.undo());
+    $('historyStatus').textContent = '已撤销'; notify('已撤销上一次修改，可继续编辑或重做。');
+  }
+  function redo() {
+    if (!history.canRedo) return;
+    history.updateView(view()); restore(history.redo());
+    $('historyStatus').textContent = '已重做'; notify('已恢复上一次修改。');
+  }
+  function options(action) {
+    switch (action) {
+      case 'prefix': return { values: $('prefixes').value, ignoreIndent: $('ignoreIndent').checked };
+      case 'replace': return { from: $('replaceFrom').value, to: $('replaceTo').value };
+      case 'range': return { start: $('rangeStart').value, end: $('rangeEnd').value };
+      case 'split': return { punctuation: $('splitPunctuation').value, minimum: Number($('minimum').value), keep: $('keep').checked };
+      case 'strip': return { punctuation: $('stripPunctuation').value };
+      default: return {};
+    }
+  }
+  function execute(action) {
+    if (!editor.value.length) { notify('请先粘贴或输入文案。', 'error'); editor.focus(); return; }
+    if (editor.value.length > 500000) { notify('单次最多支持 50 万个 UTF-16 字符，请分段处理。', 'error'); return; }
+    try {
+      const result = engine.execute(editor.value, action, options(action));
+      const changed = changeText(result.text);
+      $('historyStatus').textContent = changed ? `最近操作：${titles[action]}` : '文本未变化';
+      const message = changed ? `已执行「${titles[action]}」。${result.text ? '请检查并微调，再选择下一项操作。' : '当前文本已清空，可点击「撤销」恢复。'}` : `已执行「${titles[action]}」，没有需要修改的内容。`;
+      notify(message + (result.warnings.length ? ' ' + result.warnings.join(' ') : ''), result.warnings.length ? 'warn' : '');
+    } catch (error) { notify(error.message || '执行失败，请检查参数。', 'error'); }
+  }
+  document.querySelectorAll('[data-action]').forEach(button => {
+    const action = button.dataset.action;
+    button.setAttribute('aria-label', titles[action] + '：执行');
+    button.addEventListener('click', () => execute(action));
+  });
+  editor.addEventListener('beforeinput', event => {
+    if (event.inputType === 'historyUndo' || event.inputType === 'historyRedo') {
+      // Also handles browser Edit-menu undo/redo when beforeinput is cancelable.
+      if (event.cancelable) { event.preventDefault(); (event.inputType === 'historyUndo' ? undo : redo)(); }
+    } else history.updateView(view());
+  });
+  editor.addEventListener('input', event => {
+    const group = ['insertText', 'insertCompositionText', 'insertFromComposition', 'deleteContentBackward', 'deleteContentForward'].includes(event.inputType) ? (event.inputType.startsWith('insert') ? 'typing' : event.inputType) : '';
+    history.commit(view(), group);
+    $('historyStatus').textContent = '手动编辑';
+    notify('可继续微调，或执行右侧任意一项操作。');
+    refresh();
+  });
+  editor.addEventListener('select', () => history.updateView(view()));
+  editor.addEventListener('blur', () => history.updateView(view()));
+  $('undo').addEventListener('click', undo);
+  $('redo').addEventListener('click', redo);
+  $('clear').addEventListener('click', () => {
+    if (changeText('')) { $('historyStatus').textContent = '已清空'; notify('文案已清空，可点击「撤销」恢复。'); }
+  });
+  $('copy').addEventListener('click', async () => {
+    if (!editor.value.length) return;
+    const text = editor.value;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('fallback');
+      await navigator.clipboard.writeText(text); notify('已复制当前全文。');
+    } catch {
+      const previous = view();
+      editor.focus(); editor.select();
+      if (document.execCommand('copy')) {
+        editor.setSelectionRange(previous.start, previous.end); editor.scrollTop = previous.scroll;
+        notify('已复制当前全文。');
+      } else notify('自动复制未获允许，全文已选中，请按 ⌘C / Ctrl+C 复制。', 'warn');
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
+    const target = event.target;
+    if (target !== editor && (target?.matches?.('input, textarea, [contenteditable="true"]'))) return;
+    const key = event.key.toLowerCase();
+    if (key === 'z' || (key === 'y' && event.ctrlKey)) {
+      event.preventDefault();
+      ((key === 'y' || event.shiftKey) ? redo : undo)();
+    }
+  });
+  refresh(true);
+})();
+
+</script>
+</body>
+</html>
