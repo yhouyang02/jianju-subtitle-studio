@@ -1,0 +1,28 @@
+name: 发布简句 v2.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v2-1-0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'yhouyang02/jianju-subtitle-studio' && github.event.before == '12048d11c7ceb1d7737f7ff0cf5963693f095b39'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 12048d11c7ceb1d7737f7ff0cf5963693f095b39
+          persist-credentials: false
+      - name: 运行测试并打包
+        run: bash scripts/package-release.sh
+      - name: 创建正式版本并上传附件
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.1.0 --repo "$GITHUB_REPOSITORY" \
+            --target 12048d11c7ceb1d7737f7ff0cf5963693f095b39 \
+            --title "简句 v2.1.0 · 字幕文案工作台" \
+            --notes-file docs/releases/v2.1.0.md \
+            dist/jianju-v2.1.0-offline.zip dist/jianju-v2.1.0-web.zip dist/SHA256SUMS.txt
