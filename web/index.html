@@ -24,7 +24,7 @@
         <div class="editor-foot"><span>可直接编辑 · 操作后可撤销</span><span id="historyStatus">未修改</span></div>
         <div id="notice" class="notice" role="status" aria-live="polite">从右侧选择一项操作开始。</div>
       </section>
-      <aside class="rules panel" aria-labelledby="rules-title">
+      <aside class="rules panel" aria-labelledby="rules-title" tabindex="0">
         <div class="rules-head"><h2 id="rules-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>文本操作</h2><span>每次仅执行所选一项</span></div>
         <section class="rule"><h3><span>01</span>移除空行</h3><p class="hint">移除空白行，包括只有空格或制表符的行。</p><div class="rule-action"><button data-action="empty">执行</button></div></section>
         <section class="rule"><h3><span>02</span>移除指定开头的行</h3><label for="prefixes">行前缀 <span class="muted">每次输入一个</span></label><input id="prefixes" type="text" placeholder="例如：旁白：" spellcheck="false"><div class="rule-action"><label class="check-row"><input type="checkbox" id="ignoreIndent" checked>忽略行首空格</label><button data-action="prefix">执行</button></div></section>
