@@ -5,6 +5,36 @@
   const history = new window.TextHistory(view());
   const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点', affix: '添加行首与行尾' };
   const initialNotice = $('notice').textContent;
+  const tabs = [$('editorTab'), $('timingTab')];
+  let editorScroll = 0, rulesScroll = 0;
+  function switchTab(selected) {
+    const editing = selected === tabs[0];
+    if (editing === !$('editorPanel').hidden) return;
+    if (!editing) {
+      editorScroll = editor.scrollTop;
+      rulesScroll = $('rulesPanel').scrollTop;
+    }
+    for (const tab of tabs) {
+      tab.setAttribute('aria-selected', String(tab === selected));
+      tab.tabIndex = tab === selected ? 0 : -1;
+    }
+    $('editorIntro').hidden = $('editorPanel').hidden = !editing;
+    $('timingPanel').hidden = editing;
+    if (editing) {
+      editor.scrollTop = editorScroll;
+      $('rulesPanel').scrollTop = rulesScroll;
+    }
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => switchTab(tab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(t => t !== tab);
+      switchTab(next);
+      next.focus();
+    });
+  }
   let statsTimer, invalidField;
   const fields = {
     prefix: ['prefixes'],
@@ -149,7 +179,7 @@
     }
   });
   document.addEventListener('keydown', event => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
+    if ($('editorPanel').hidden || !(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
     const target = event.target;
     if (target !== editor && (target?.matches?.('input, textarea, [contenteditable="true"]'))) return;
     const key = event.key.toLowerCase();

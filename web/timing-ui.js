@@ -4,6 +4,7 @@
   const timing = window.SubtitleTiming;
   const fileInput = $('timingFile'), minimum = $('minGap'), check = $('checkTiming');
   const dialog = $('repairDialog'), status = $('timingStatus');
+  const filePrompt = $('fileLabel').textContent;
   let parsed, report, corrected;
 
   function show(message, error = false) {
@@ -24,8 +25,10 @@
     reset();
     parsed = null;
     const file = fileInput.files[0];
+    $('fileLabel').textContent = file ? file.name : filePrompt;
     check.disabled = false;
     if (!file) return;
+    if (fileInput.files.length !== 1) return show('请一次选择一个字幕文件。', true);
     if (!/\.(lrc|txt)$/i.test(file.name)) return show('格式错误：请选择 LRC 或 TXT 文件。', true);
     if (file.size > 5 * 1024 * 1024) return show('文件超过 5 MB，请分段校验。', true);
     check.disabled = true;

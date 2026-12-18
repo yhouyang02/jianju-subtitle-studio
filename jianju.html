@@ -80,6 +80,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background: var(--canvas);
@@ -297,18 +298,42 @@ main { padding-block: 1.125rem 1.25rem; }
 .rule-help { padding: .625rem 1.125rem; }
 .rule-help summary { min-height: var(--target); line-height: var(--target); color: var(--ink); font-weight: 500; }
 .rule-help p { margin: .625rem 0; }
-#timingFile { display: block; width: 100%; margin-block: .5rem; font-size: var(--caption); }
-#timingFile::file-selector-button {
-  font: inherit;
-  color: var(--ink);
-  border: 1px solid var(--edge);
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding: .1875rem;
   background: var(--control);
-  border-radius: var(--control-radius);
-  min-height: var(--target);
-  margin-right: .625rem;
-  padding-inline: .75rem;
-  cursor: pointer;
+  border-radius: .625rem;
 }
+.tabs button { border-color: transparent; background: transparent; color: var(--secondary); padding-inline: 1.125rem; }
+.tabs button[aria-selected=true] {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+#timingPanel { grid-row: 1 / -1; overflow: auto; min-height: 0; }
+.timing-card { max-width: 39rem; margin: clamp(0rem, 4vh, 3rem) auto 0; }
+.timing-card h2 { padding: 1.125rem; border-bottom: 1px solid var(--divider); }
+.timing-card .rule { padding-block: 1.125rem; }
+.timing-card .split-options { margin: 1rem 0 0; }
+.timing-card pre { background: var(--shelf); padding: .75rem; line-height: 1.7; white-space: pre-wrap; }
+.file-drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .375rem;
+  background: var(--shelf);
+  border: 1px dashed var(--field-edge);
+  border-radius: var(--control-radius);
+  padding: 2rem .5rem;
+  text-align: center;
+}
+.file-drop .glyph { color: var(--accent); width: 1.75rem; height: 1.75rem; margin-bottom: .375rem; }
+.file-drop:hover, .file-drop:focus-within { border-color: var(--accent); background: var(--tint); }
+.file-drop:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+#fileLabel { font-weight: 500; overflow-wrap: anywhere; }
+#timingFile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 #timingStatus:not(:empty), #repairError:not(:empty) {
   margin-top: .75rem;
   padding: .625rem .75rem;
@@ -359,6 +384,7 @@ dialog legend { padding: 0; color: var(--secondary); font-size: var(--caption); 
 .help::before { content: ""; position: absolute; width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid; }
 [role=tooltip] {
   display: none;
+  pointer-events: none;
   position: absolute;
   z-index: 1;
   bottom: 100%;
@@ -372,8 +398,10 @@ dialog legend { padding: 0; color: var(--secondary); font-size: var(--caption); 
   box-shadow: 0 .25rem .75rem rgb(0 0 0 / 12%);
 }
 .help:not(.dismissed):hover + [role=tooltip],
-fieldset:not(:has(.help:hover)) .help:not(.dismissed):focus + [role=tooltip],
-[role=tooltip]:hover { display: block; }
+fieldset:not(:has(.help:hover)) .help:not(.dismissed):focus-visible + [role=tooltip] { display: block; }
+@media (hover: none) {
+  .help:not(.dismissed):focus + [role=tooltip] { display: block; }
+}
 footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625rem; }
 
 @media (min-width: 1500px) {
@@ -387,6 +415,8 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
 }
 /* Two sibling scroll areas. The controls must never move the current subtitle. */
 @media (min-width: 761px) {
+  .topbar { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .privacy { justify-self: end; }
   body, main, .editor { grid-template-columns: minmax(0, 1fr); }
   body {
     height: 100vh;
@@ -428,6 +458,8 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   .workspace { grid-template-columns: minmax(0,1fr); }
   .privacy { font-size: .625rem; }
   .brand-sub { display: none; }
+  .tabs { width: 100%; order: 1; margin-top: .375rem; }
+  .timing-card { margin-top: 0; }
   .intro { font-size: .875rem; }
   .text-editor { height: 420px; min-height: 14rem; }
   .toolbar { gap: .375rem; }
@@ -474,10 +506,15 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
 </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iamFkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iLjY1IiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMxN2I5OTkiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA2ODU3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2phZGUpIiBkPSJNMzIgMEMxOSAwIDEyLjUgMCA3IDQuNVMwIDE1IDAgMzJzMS41IDIzIDcgMjcuNVMxOSA2NCAzMiA2NHMxOS41IDAgMjUtNC41UzY0IDQ5IDY0IDMyIDYyLjUgOSA1NyA0LjUgNDUgMCAzMiAwWiIvPgogIDxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE5IDE0aDI2YTkgOSAwIDAgMSA5IDl2MTRhOSA5IDAgMCAxLTkgOUgzMUwyMCA1M3EtMiAxLTItMXYtNmE5IDkgMCAwIDEtOC05VjIzYTkgOSAwIDAgMSA5LTlabTIgOGEyLjUgMi41IDAgMCAwIDAgNWgyMmEyLjUgMi41IDAgMCAwIDAtNVptMCAxMWEyLjUgMi41IDAgMCAwIDAgNWgxMmEyLjUgMi41IDAgMCAwIDAtNVptMjIgMGEyLjUgMi41IDAgMSAwIDAgNSAyLjUgMi41IDAgMSAwIDAtNVoiLz4KPC9zdmc+Cg==" width="36" height="36" alt=""><span class="sr-only">简</span></span><strong>简句</strong><span class="brand-sub">字幕文案工作台</span></div><span class="privacy"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3"/></svg>文本仅在本机处理</span></header>
+  <header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iamFkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iLjY1IiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMxN2I5OTkiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA2ODU3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2phZGUpIiBkPSJNMzIgMEMxOSAwIDEyLjUgMCA3IDQuNVMwIDE1IDAgMzJzMS41IDIzIDcgMjcuNVMxOSA2NCAzMiA2NHMxOS41IDAgMjUtNC41UzY0IDQ5IDY0IDMyIDYyLjUgOSA1NyA0LjUgNDUgMCAzMiAwWiIvPgogIDxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE5IDE0aDI2YTkgOSAwIDAgMSA5IDl2MTRhOSA5IDAgMCAxLTkgOUgzMUwyMCA1M3EtMiAxLTItMXYtNmE5IDkgMCAwIDEtOC05VjIzYTkgOSAwIDAgMSA5LTlabTIgOGEyLjUgMi41IDAgMCAwIDAgNWgyMmEyLjUgMi41IDAgMCAwIDAtNVptMCAxMWEyLjUgMi41IDAgMCAwIDAgNWgxMmEyLjUgMi41IDAgMCAwIDAtNVptMjIgMGEyLjUgMi41IDAgMSAwIDAgNSAyLjUgMi41IDAgMSAwIDAtNVoiLz4KPC9zdmc+Cg==" width="36" height="36" alt=""><span class="sr-only">简</span></span><strong>简句</strong><span class="brand-sub">字幕文案工作台</span></div>
+    <div class="tabs" role="tablist" aria-label="工作台">
+      <button id="editorTab" role="tab" aria-selected="true" aria-controls="editorPanel">文案编辑</button>
+      <button id="timingTab" role="tab" aria-selected="false" aria-controls="timingPanel" tabindex="-1">LRC 校验</button>
+    </div>
+    <span class="privacy"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3"/></svg>文本仅在本机处理</span></header>
   <main>
-    <div class="intro"><p>粘贴文案 → 执行一项操作 → 检查并微调 → 继续处理</p></div>
-    <div class="workspace">
+    <div class="intro" id="editorIntro"><p>粘贴文案 → 执行一项操作 → 检查并微调 → 继续处理</p></div>
+    <div class="workspace" id="editorPanel" role="tabpanel" aria-labelledby="editorTab">
       <section class="editor panel" aria-labelledby="editor-title">
         <div class="editor-head"><div><h2 id="editor-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M10 14l1-4 8-8 3 3-8 8-4 1Z"/></svg>文案编辑</h2><span class="stats" id="textStats">0 字 · 0 行</span></div><div class="toolbar"><button id="undo" disabled title="撤销（⌘Z / Ctrl+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5-6 6 6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销</button><button id="redo" disabled title="重做（⌘⇧Z / Ctrl+Shift+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg>重做</button><span class="toolbar-divider"></span><button id="clear"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 14q0 1 2 1h6q2 0 2-1l1-14M10 10v7m4-7v7"/></svg>清空</button><button class="primary" id="copy" disabled><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2Zm-6 8V5q0-2 2-2h10"/></svg>复制全文</button></div></div>
         <label class="sr-only" for="source">文案，可直接编辑</label>
@@ -485,7 +522,7 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
         <div class="editor-foot"><span>可直接编辑 · 操作后可撤销</span><span id="historyStatus">未修改</span></div>
         <div id="notice" class="notice" role="status" aria-live="polite">从右侧选择一项操作开始。</div>
       </section>
-      <aside class="rules panel" aria-labelledby="rules-title" tabindex="0">
+      <aside class="rules panel" id="rulesPanel" aria-labelledby="rules-title" tabindex="0">
         <div class="rules-head"><h2 id="rules-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>文本操作</h2><span>每次仅执行所选一项</span></div>
         <section class="rule"><h3><span>01</span>移除空行</h3><p class="hint">移除空白行，包括只有空格或制表符的行。</p><div class="rule-action"><button data-action="empty">执行</button></div></section>
         <section class="rule"><h3><span>02</span>移除指定开头的行</h3><label for="prefixes">行前缀 <span class="muted">每次输入一个</span></label><input id="prefixes" type="text" placeholder="例如：旁白：" spellcheck="false"><div class="rule-action"><label class="check-row"><input type="checkbox" id="ignoreIndent" checked>忽略行首空格</label><button data-action="prefix">执行</button></div></section>
@@ -501,11 +538,19 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
           </div>
           <div class="rule-action"><p class="hint">可只填一项。跳过空白行，保留缩进。</p><button data-action="affix">执行</button></div>
         </section>
-        <section class="rule" aria-labelledby="timingTitle">
-          <h3 id="timingTitle"><span>08</span>字幕间隔校验</h3>
-          <label for="timingFile">字幕文件 <span class="muted">LRC 或同格式 TXT</span></label>
-          <input type="file" id="timingFile" accept=".lrc,.txt" aria-describedby="fileHint">
-          <p id="fileHint" class="hint">每句需有独立的结束时间戳。仅在本机读取。</p>
+        <details class="rule-help"><summary>匹配与字数说明</summary><p>所有匹配为区分大小写的普通文本。每次执行只应用当前一项，其他设置不会生效。移除片段或替换后产生的空行会保留，需要时手动执行「移除空行」。</p><p>字数不计空白、标点；汉字、字母、数字各计 1 字，组合 emoji 按 1 字计算。原有换行不合并，整行不足 n 字时保留。未闭合片段保留并提示；不处理嵌套。</p><p>连续标点和其后的右引号作为一组切分。不保留句末标点时只移除切分后行末的指定标点，合并到句中的标点保留。去除句末标点也识别右引号内的标点。</p></details>
+      </aside>
+    </div>
+    <section id="timingPanel" role="tabpanel" aria-labelledby="timingTab" hidden>
+      <div class="timing-card panel">
+        <h2><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>字幕间隔校验</h2>
+        <div class="rule">
+          <div class="file-drop">
+            <input type="file" id="timingFile" accept=".lrc,.txt" aria-labelledby="fileLabel" aria-describedby="fileHint">
+            <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span id="fileLabel">选择字幕文件或拖放到这里</span>
+            <p id="fileHint" class="hint">LRC 或同格式 TXT · UTF-8 · 最大 5 MB</p>
+          </div>
           <div class="rule-action split-options">
             <label for="minGap">最小间隔 <input type="number" id="minGap" value="200" min="0" step="1" inputmode="numeric"> ms</label>
             <button id="checkTiming">校验</button>
@@ -515,10 +560,18 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
             <button id="saveLrc">下载 LRC</button>
             <button id="saveTxt">下载 TXT</button>
           </div>
-        </section>
-        <details class="rule-help"><summary>匹配与字数说明</summary><p>所有匹配为区分大小写的普通文本。每次执行只应用当前一项，其他设置不会生效。移除片段或替换后产生的空行会保留，需要时手动执行「移除空行」。</p><p>字数不计空白、标点；汉字、字母、数字各计 1 字，组合 emoji 按 1 字计算。原有换行不合并，整行不足 n 字时保留。未闭合片段保留并提示；不处理嵌套。</p><p>连续标点和其后的右引号作为一组切分。不保留句末标点时只移除切分后行末的指定标点，合并到句中的标点保留。去除句末标点也识别右引号内的标点。</p></details>
-      </aside>
-    </div>
+        </div>
+        <details class="rule-help">
+          <summary>字幕格式示例</summary>
+          <p>每句第一行是开始时间和正文，下一行只写结束时间。时间戳支持两位或三位小数。</p>
+          <pre>[00:08.00]灯亮了。
+[00:10.00]
+[00:10.10]我们走吧。
+[00:12.00]</pre>
+          <p>两句相隔 100 ms。最小间隔设为 200 ms 时，需要补足 100 ms。</p>
+        </details>
+      </div>
+    </section>
   </main>
   <footer><span>无需登录 · 无需联网 · 不保存文案</span><span>字幕文案工作台v3.1.0</span></footer>
   <dialog id="repairDialog" aria-labelledby="repairTitle" aria-describedby="repairSummary">
@@ -713,6 +766,36 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   const history = new window.TextHistory(view());
   const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点', affix: '添加行首与行尾' };
   const initialNotice = $('notice').textContent;
+  const tabs = [$('editorTab'), $('timingTab')];
+  let editorScroll = 0, rulesScroll = 0;
+  function switchTab(selected) {
+    const editing = selected === tabs[0];
+    if (editing === !$('editorPanel').hidden) return;
+    if (!editing) {
+      editorScroll = editor.scrollTop;
+      rulesScroll = $('rulesPanel').scrollTop;
+    }
+    for (const tab of tabs) {
+      tab.setAttribute('aria-selected', String(tab === selected));
+      tab.tabIndex = tab === selected ? 0 : -1;
+    }
+    $('editorIntro').hidden = $('editorPanel').hidden = !editing;
+    $('timingPanel').hidden = editing;
+    if (editing) {
+      editor.scrollTop = editorScroll;
+      $('rulesPanel').scrollTop = rulesScroll;
+    }
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => switchTab(tab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(t => t !== tab);
+      switchTab(next);
+      next.focus();
+    });
+  }
   let statsTimer, invalidField;
   const fields = {
     prefix: ['prefixes'],
@@ -857,7 +940,7 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
     }
   });
   document.addEventListener('keydown', event => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
+    if ($('editorPanel').hidden || !(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
     const target = event.target;
     if (target !== editor && (target?.matches?.('input, textarea, [contenteditable="true"]'))) return;
     const key = event.key.toLowerCase();
@@ -970,6 +1053,7 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   const timing = window.SubtitleTiming;
   const fileInput = $('timingFile'), minimum = $('minGap'), check = $('checkTiming');
   const dialog = $('repairDialog'), status = $('timingStatus');
+  const filePrompt = $('fileLabel').textContent;
   let parsed, report, corrected;
 
   function show(message, error = false) {
@@ -990,8 +1074,10 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
     reset();
     parsed = null;
     const file = fileInput.files[0];
+    $('fileLabel').textContent = file ? file.name : filePrompt;
     check.disabled = false;
     if (!file) return;
+    if (fileInput.files.length !== 1) return show('请一次选择一个字幕文件。', true);
     if (!/\.(lrc|txt)$/i.test(file.name)) return show('格式错误：请选择 LRC 或 TXT 文件。', true);
     if (file.size > 5 * 1024 * 1024) return show('文件超过 5 MB，请分段校验。', true);
     check.disabled = true;

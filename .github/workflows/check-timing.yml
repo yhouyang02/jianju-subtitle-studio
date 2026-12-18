@@ -18,32 +18,46 @@ jobs:
           "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.56.0
           "$RUNNER_TEMP/qa/bin/python" -u - <<'PY'
           from pathlib import Path
-          import shutil
+          import shutil,base64
           from playwright.sync_api import sync_playwright
           with sync_playwright() as pw:
               browser = pw.chromium.launch(executable_path=shutil.which("google-chrome"))
               for edition in ['web/index.html','jianju.html']:
                   for w,h,scheme in [(1280,720,'light'),(375,740,'dark'),(1024,600,'dark'),(320,568,'light')]:
                       print('Checking',edition,w,scheme)
-                      p=browser.new_page(viewport={'width':w,'height':h},color_scheme=scheme)
+                      p=browser.new_page(viewport={'width':w,'height':h},color_scheme=scheme,has_touch=w==375)
                       errors=[]
                       p.on('pageerror',lambda e:errors.append(str(e)))
                       p.set_default_timeout(4000)
                       p.goto(Path(edition).resolve().as_uri())
                       q=p.locator
-                      assert q('#checkTiming').is_enabled()
+                      def shot(name):
+                          if edition=='web/index.html' and w in (1280,375):
+                              print('IMG'+name+str(w)+':'+base64.b64encode(p.screenshot(type='jpeg',quality=58)).decode())
+                      assert q('#checkTiming').is_hidden()
+                      shot('editor')
                       assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
                       if w>=1024:
                           q('#source').fill('春天来了\n'*400)
                           pos=q('#source').evaluate('(t)=>{t.setSelectionRange(400,450);t.scrollTop=800;return [t.getBoundingClientRect().y,t.scrollTop,t.selectionStart,t.selectionEnd]}')
-                          q('#checkTiming').scroll_into_view_if_needed()
+                          q('[data-action=affix]').scroll_into_view_if_needed()
+                          offset=q('#rulesPanel').evaluate('t=>t.scrollTop')
+                          q('#timingTab').click()
+                          q('#editorTab').click()
+                          assert offset==q('#rulesPanel').evaluate('t=>t.scrollTop')
                           assert pos==q('#source').evaluate('(t)=>[t.getBoundingClientRect().y,t.scrollTop,t.selectionStart,t.selectionEnd]')
                       q('#source').fill('  甲\n \n乙')
                       q('#linePrefix').fill('“')
                       q('#lineSuffix').fill('”')
                       q('[data-action=affix]').click()
+                      q('#editorTab').click()
                       assert q('#source').input_value()=='  “甲”\n \n“乙”'
                       q('#undo').click()
+                      q('#editorTab').focus()
+                      p.keyboard.press('ArrowRight')
+                      assert q('#source').is_hidden()
+                      shot('lrc')
+                      assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
                       def choose(text,ext='lrc'):
                           q('#timingFile').set_input_files({'name':'test.'+ext,'mimeType':'text/plain','buffer':text.encode()})
                           p.wait_for_function('document.querySelector("#timingStatus").textContent.length>0')
@@ -60,12 +74,20 @@ jobs:
                       for i,(mode,end,start) in enumerate([('earlier','01.90','02.10'),('later','02.00','02.20'),('split','01.95','02.15')]):
                           q('#checkTiming').click()
                           q('dialog summary').click()
-                          assert '100 ms' in q('#issueList').inner_text(), q('#issueList').inner_text()
+                          assert '100 ms' in q('#issueList').inner_text()
                           q('dialog summary').click()
-                          q('.help').nth(i).hover()
+                          if w==375:
+                              q('.help').nth(i).tap()
+                          elif w==1024:
+                              q('.help').nth(i).focus()
+                              p.keyboard.press('Shift+Tab')
+                              p.keyboard.press('Tab')
+                          else:
+                              q('.help').nth(i).hover()
                           tip=q('[role=tooltip]').nth(i)
-                          assert tip.is_visible()
-                          assert tip.bounding_box()['y']>=q('dialog').bounding_box()['y'], (tip.bounding_box(),q('dialog').bounding_box())
+                          assert tip.is_visible(),(w,i)
+                          if i==2: shot('tip')
+                          assert tip.bounding_box()['y']>=q('dialog').bounding_box()['y']
                           p.keyboard.press('Escape')
                           assert not tip.is_visible() and q('dialog').is_visible()
                           q('input[value='+mode+']').check()
@@ -76,6 +98,10 @@ jobs:
                               assert ev.value.suggested_filename=='test-修正.'+ext.lower()
                               assert ev.value.path().read_bytes()==text.replace('02.00',end).replace('02.10',start).encode()
                       assert q('#source').input_value()=='  甲\n \n乙'
+                      q('#editorTab').click()
+                      assert q('#redo').is_enabled()
+                      q('#timingTab').click()
+                      assert q('#downloads').is_visible()
                       q('#minGap').fill('201')
                       assert not q('#downloads').is_visible()
                       choose('普通文本','txt')
