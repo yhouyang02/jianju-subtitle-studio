@@ -45,9 +45,12 @@ function setup() {
   const execute = action => buttons.find(b => b.dataset.action === action).fire('click');
   return { ids, doc, buttons, type, execute, copied, html, focused: () => focused };
 }
-test('单一可编辑文本框，六个独立按钮，移除示例与批量入口', () => {
+test('七个独立文本操作，空编辑器也能校验字幕文件', () => {
   const ui = setup();
-  assert.equal(ui.buttons.length, 6);
+  assert.equal(ui.buttons.length, 7);
+  assert.ok(ui.buttons.every(b => b.disabled));
+  assert.equal(ui.ids.checkTiming.disabled, false);
+  assert.equal(ui.ids.minGap.value, '200');
   assert.equal(ui.ids.prefixes.tag, 'input');
   assert.equal(ui.ids.prefixes.attrs.type, 'text');
   assert.ok(!ui.html.includes('整理一句，检查一句。'));
@@ -56,6 +59,44 @@ test('单一可编辑文本框，六个独立按钮，移除示例与批量入�
   assert.equal(ui.ids.source.attrs.readonly, undefined);
   for (const id of ['output', 'example', 'process', 'prefixOn']) assert.equal(ui.ids[id], undefined);
   assert.ok(ui.html.indexOf('id="source"') < ui.html.indexOf('id="rules-title"'));
+});
+test('切换标签保留选区与滚动位置，校验页快捷键不触发文案撤销', () => {
+  const { ids, doc, type, focused } = setup();
+  type('长文');
+  ids.rulesPanel.scrollTop = 410;
+  ids.source.scrollTop = 230;
+  ids.source.setSelectionRange(0, 1);
+  ids.editorTab.fire('keydown', { key: 'ArrowRight' });
+  assert.equal(focused(), ids.timingTab);
+  assert.equal(ids.editorPanel.hidden, true);
+  assert.equal(ids.timingPanel.hidden, false);
+  doc.fire('keydown', { target: ids.checkTiming, key: 'z', metaKey: true });
+  assert.equal(ids.source.value, '长文');
+  ids.timingTab.fire('keydown', { key: 'Home' });
+  assert.equal(ids.editorTab.attrs['aria-selected'], 'true');
+  assert.equal(ids.source.selectionEnd, 1);
+  assert.equal(ids.source.scrollTop, 230);
+  assert.equal(ids.rulesPanel.scrollTop, 410);
+  ids.undo.fire('click');
+  assert.equal(ids.source.value, '');
+});
+test('行首行尾可单独填写，保留空白、缩进，整体撤销', () => {
+  const { ids, type, execute } = setup();
+  const original = '　甲  \n\t\n\n  乙\n';
+  type(original);
+  execute('affix');
+  assert.equal(ids.linePrefix.attrs['aria-invalid'], 'true');
+  ids.lineSuffix.value = '。';
+  ids.lineSuffix.fire('input');
+  assert.equal(ids.linePrefix.attrs['aria-invalid'], undefined);
+  execute('affix');
+  assert.equal(ids.source.value, '　甲。  \n\t\n\n  乙。\n');
+  ids.undo.fire('click');
+  assert.equal(ids.source.value, original);
+  ids.linePrefix.value = '旁白：';
+  ids.lineSuffix.value = '';
+  execute('affix');
+  assert.equal(ids.source.value, '　旁白：甲  \n\t\n\n  旁白：乙\n');
 });
 test('执行→手动微调→另一操作；每步直接更新，撤销重做准确', () => {
   const { ids, type, execute } = setup();

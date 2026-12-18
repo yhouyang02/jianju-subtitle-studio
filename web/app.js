@@ -3,15 +3,46 @@
   const $ = id => document.getElementById(id);
   const editor = $('source'), engine = window.SubtitleEngine;
   const history = new window.TextHistory(view());
-  const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点' };
+  const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点', affix: '添加行首与行尾' };
   const initialNotice = $('notice').textContent;
+  const tabs = [$('editorTab'), $('timingTab')];
+  let editorScroll = 0, rulesScroll = 0;
+  function switchTab(selected) {
+    const editing = selected === tabs[0];
+    if (editing === !$('editorPanel').hidden) return;
+    if (!editing) {
+      editorScroll = editor.scrollTop;
+      rulesScroll = $('rulesPanel').scrollTop;
+    }
+    for (const tab of tabs) {
+      tab.setAttribute('aria-selected', String(tab === selected));
+      tab.tabIndex = tab === selected ? 0 : -1;
+    }
+    $('editorIntro').hidden = $('editorPanel').hidden = !editing;
+    $('timingPanel').hidden = editing;
+    if (editing) {
+      editor.scrollTop = editorScroll;
+      $('rulesPanel').scrollTop = rulesScroll;
+    }
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => switchTab(tab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(t => t !== tab);
+      switchTab(next);
+      next.focus();
+    });
+  }
   let statsTimer, invalidField;
   const fields = {
     prefix: ['prefixes'],
     replace: ['replaceFrom'],
     range: ['rangeStart', 'rangeEnd'],
     split: ['splitPunctuation', 'minimum'],
-    strip: ['stripPunctuation']
+    strip: ['stripPunctuation'],
+    affix: ['linePrefix', 'lineSuffix']
   };
   function clearError() {
     if (!invalidField) return;
@@ -22,6 +53,7 @@
   function flagField(action) {
     const id = fields[action]?.find(name => {
       const value = $(name).value;
+      if (action === 'affix') return !$('linePrefix').value && !$('lineSuffix').value;
       if (name === 'minimum') {
         const n = Number(value);
         return !Number.isInteger(n) || n < 1 || n > 10000;
@@ -37,7 +69,7 @@
   }
   for (const id of Object.values(fields).flat()) {
     $(id).addEventListener('input', () => {
-      if (invalidField === $(id)) notify(initialNotice);
+      if (invalidField === $(id) || (invalidField === $('linePrefix') && id === 'lineSuffix')) notify(initialNotice);
     });
   }
   function view() { return { text: editor.value, start: editor.selectionStart, end: editor.selectionEnd, scroll: editor.scrollTop }; }
@@ -88,6 +120,7 @@
       case 'range': return { start: $('rangeStart').value, end: $('rangeEnd').value };
       case 'split': return { punctuation: $('splitPunctuation').value, minimum: Number($('minimum').value), keep: $('keep').checked };
       case 'strip': return { punctuation: $('stripPunctuation').value };
+      case 'affix': return { prefix: $('linePrefix').value, suffix: $('lineSuffix').value };
       default: return {};
     }
   }
@@ -146,7 +179,7 @@
     }
   });
   document.addEventListener('keydown', event => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
+    if ($('editorPanel').hidden || !(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
     const target = event.target;
     if (target !== editor && (target?.matches?.('input, textarea, [contenteditable="true"]'))) return;
     const key = event.key.toLowerCase();
