@@ -35,7 +35,7 @@ jobs:
                       q=p.locator
                       def shot(name):
                           if edition=='web/index.html' and w in (1280,375):
-                              print('IMG'+name+str(w)+':'+base64.b64encode(p.screenshot(type='jpeg',quality=75)).decode())
+                              print('IMG'+name+str(w)+':'+base64.b64encode(p.screenshot(type='jpeg',quality=72)).decode())
                       assert q('#checkTiming').is_hidden()
                       shot('editor')
                       assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -60,6 +60,7 @@ jobs:
                       assert q('#source').is_hidden()
                       p.mouse.move(1,1)
                       q('#timingTab').blur()
+                      assert q('#timingTab').evaluate("t=>getComputedStyle(t).backgroundColor===getComputedStyle(document.querySelector('.timing-card')).backgroundColor")
                       shot('lrc')
                       assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
                       def choose(text,ext='lrc'):

@@ -305,12 +305,18 @@ main { padding-block: 1.125rem 1.25rem; }
   background: var(--control);
   border-radius: .625rem;
 }
-.tabs button { border-color: transparent; background: transparent; color: var(--secondary); padding-inline: 1.125rem; }
+.tabs button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--secondary);
+  padding-inline: 1.125rem;
+  transition: none;
+  font-weight: 600;
+}
 .tabs button[aria-selected=true] {
   background: var(--paper);
   border: 1px solid var(--edge);
   color: var(--accent-ink);
-  font-weight: 600;
 }
 #timingPanel { grid-row: 1 / -1; overflow: auto; min-height: 0; }
 .timing-card { max-width: 39rem; margin: clamp(0rem, 4vh, 3rem) auto 0; }
