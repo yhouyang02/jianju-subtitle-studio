@@ -60,6 +60,26 @@ test('七个独立文本操作，空编辑器也能校验字幕文件', () => {
   for (const id of ['output', 'example', 'process', 'prefixOn']) assert.equal(ui.ids[id], undefined);
   assert.ok(ui.html.indexOf('id="source"') < ui.html.indexOf('id="rules-title"'));
 });
+test('切换标签保留选区与滚动位置，校验页快捷键不触发文案撤销', () => {
+  const { ids, doc, type, focused } = setup();
+  type('长文');
+  ids.rulesPanel.scrollTop = 410;
+  ids.source.scrollTop = 230;
+  ids.source.setSelectionRange(0, 1);
+  ids.editorTab.fire('keydown', { key: 'ArrowRight' });
+  assert.equal(focused(), ids.timingTab);
+  assert.equal(ids.editorPanel.hidden, true);
+  assert.equal(ids.timingPanel.hidden, false);
+  doc.fire('keydown', { target: ids.checkTiming, key: 'z', metaKey: true });
+  assert.equal(ids.source.value, '长文');
+  ids.timingTab.fire('keydown', { key: 'Home' });
+  assert.equal(ids.editorTab.attrs['aria-selected'], 'true');
+  assert.equal(ids.source.selectionEnd, 1);
+  assert.equal(ids.source.scrollTop, 230);
+  assert.equal(ids.rulesPanel.scrollTop, 410);
+  ids.undo.fire('click');
+  assert.equal(ids.source.value, '');
+});
 test('行首行尾可单独填写，保留空白、缩进，整体撤销', () => {
   const { ids, type, execute } = setup();
   const original = '　甲  \n\t\n\n  乙\n';

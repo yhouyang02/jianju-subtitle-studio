@@ -14,6 +14,8 @@ jobs:
         with:
           persist-credentials: false
       - run: |
+          sudo apt-get install --no-install-recommends -y fonts-wqy-zenhei || sudo apt-get install --no-install-recommends -y fonts-noto-cjk
+          fc-match :lang=zh-cn
           python3 -m venv "$RUNNER_TEMP/qa"
           "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.56.0
           "$RUNNER_TEMP/qa/bin/python" -u - <<'PY'
@@ -33,7 +35,7 @@ jobs:
                       q=p.locator
                       def shot(name):
                           if edition=='web/index.html' and w in (1280,375):
-                              print('IMG'+name+str(w)+':'+base64.b64encode(p.screenshot(type='jpeg',quality=58)).decode())
+                              print('IMG'+name+str(w)+':'+base64.b64encode(p.screenshot(type='jpeg',quality=75)).decode())
                       assert q('#checkTiming').is_hidden()
                       shot('editor')
                       assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -56,6 +58,8 @@ jobs:
                       q('#editorTab').focus()
                       p.keyboard.press('ArrowRight')
                       assert q('#source').is_hidden()
+                      p.mouse.move(1,1)
+                      q('#timingTab').blur()
                       shot('lrc')
                       assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
                       def choose(text,ext='lrc'):
