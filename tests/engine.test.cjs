@@ -51,6 +51,11 @@ test('仅执行指定操作，其他参数不生效，不自动清理新空行',
   assert.equal(E.process, undefined);
   assert.throws(() => E.execute('甲', ['empty', 'strip']));
 });
+test('行首行尾按字面量插入，超限或包含换行时拒绝执行', () => {
+  assert.equal(run(' 甲\n\t乙\t', 'affix', {prefix: '$& ', suffix: '！'}), ' $& 甲！\n\t$& 乙！\t');
+  assert.throws(() => run('甲', 'affix', {suffix: '。\n'}), /单行/);
+  assert.throws(() => run('甲\n'.repeat(1000), 'affix', {prefix: '字'.repeat(500)}), /分段/);
+});
 test('重复执行无匹配时报告文本未变化', () => {
   assert.equal(E.execute('甲\n乙', 'empty').changed, false);
   assert.equal(E.execute('甲\n\n乙', 'empty').changed, true);

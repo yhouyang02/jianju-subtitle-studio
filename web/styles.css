@@ -287,6 +287,81 @@ main { padding-block: 1.125rem 1.25rem; }
 .rule-help { padding: .625rem 1.125rem; }
 .rule-help summary { min-height: var(--target); line-height: var(--target); color: var(--ink); font-weight: 500; }
 .rule-help p { margin: .625rem 0; }
+#timingFile { display: block; width: 100%; margin-block: .5rem; font-size: var(--caption); }
+#timingFile::file-selector-button {
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  background: var(--control);
+  border-radius: var(--control-radius);
+  min-height: var(--target);
+  margin-right: .625rem;
+  padding-inline: .75rem;
+  cursor: pointer;
+}
+#timingStatus:not(:empty), #repairError:not(:empty) {
+  margin-top: .75rem;
+  padding: .625rem .75rem;
+  font-size: var(--caption);
+  border-radius: var(--control-radius);
+  background: var(--shelf);
+}
+#timingStatus.error, #repairError:not(:empty) { background: var(--error-bg); color: var(--error); }
+#downloads:not([hidden]), .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+  justify-content: flex-end;
+  margin-top: .875rem;
+}
+#downloads button, #applyRepair { background: var(--tint); color: var(--accent-ink); border-color: var(--button-edge); }
+#downloads button:hover, #applyRepair:hover { background: var(--tint-hover); }
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: var(--panel-radius);
+  width: min(26rem, 94vw);
+  padding: 1.25rem;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: rgb(0 0 0 / 32%); }
+#repairSummary { margin-block: .625rem; }
+dialog summary { color: var(--accent-ink); font-size: var(--caption); line-height: var(--target); }
+#issueList {
+  list-style: none;
+  font-size: var(--caption);
+  font-variant-numeric: tabular-nums;
+  max-height: min(9rem, 24vh);
+  overflow: auto;
+  margin: 0;
+  background: var(--shelf);
+  padding: .5rem;
+  line-height: 1.8;
+}
+dialog fieldset { margin: .875rem 0 0; padding: 0; border: none; min-width: 0; }
+dialog legend { padding: 0; color: var(--secondary); font-size: var(--caption); margin-bottom: .25rem; }
+.method, .method label { display: flex; align-items: center; }
+.method { position: relative; justify-content: space-between; }
+.method label { cursor: pointer; gap: .625rem; min-height: var(--target); flex: auto; }
+.method input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+.help { background: transparent; border: none; color: var(--secondary); border-radius: 50%; padding: 0; }
+.help::before { content: ""; position: absolute; width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid; }
+[role=tooltip] {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  bottom: 100%;
+  inset-inline: 0;
+  background: var(--paper);
+  padding: .75rem;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--field-edge);
+  font-size: var(--caption);
+  line-height: 1.6;
+  box-shadow: 0 .25rem .75rem rgb(0 0 0 / 12%);
+}
+.help:not(.dismissed):is(:hover, :focus) + [role=tooltip], [role=tooltip]:hover { display: block; }
 footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625rem; }
 
 @media (min-width: 1500px) {

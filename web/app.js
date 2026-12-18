@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const editor = $('source'), engine = window.SubtitleEngine;
   const history = new window.TextHistory(view());
-  const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点' };
+  const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点', affix: '添加行首与行尾' };
   const initialNotice = $('notice').textContent;
   let statsTimer, invalidField;
   const fields = {
@@ -11,7 +11,8 @@
     replace: ['replaceFrom'],
     range: ['rangeStart', 'rangeEnd'],
     split: ['splitPunctuation', 'minimum'],
-    strip: ['stripPunctuation']
+    strip: ['stripPunctuation'],
+    affix: ['linePrefix', 'lineSuffix']
   };
   function clearError() {
     if (!invalidField) return;
@@ -22,6 +23,7 @@
   function flagField(action) {
     const id = fields[action]?.find(name => {
       const value = $(name).value;
+      if (action === 'affix') return !$('linePrefix').value && !$('lineSuffix').value;
       if (name === 'minimum') {
         const n = Number(value);
         return !Number.isInteger(n) || n < 1 || n > 10000;
@@ -37,7 +39,7 @@
   }
   for (const id of Object.values(fields).flat()) {
     $(id).addEventListener('input', () => {
-      if (invalidField === $(id)) notify(initialNotice);
+      if (invalidField === $(id) || (invalidField === $('linePrefix') && id === 'lineSuffix')) notify(initialNotice);
     });
   }
   function view() { return { text: editor.value, start: editor.selectionStart, end: editor.selectionEnd, scroll: editor.scrollTop }; }
@@ -88,6 +90,7 @@
       case 'range': return { start: $('rangeStart').value, end: $('rangeEnd').value };
       case 'split': return { punctuation: $('splitPunctuation').value, minimum: Number($('minimum').value), keep: $('keep').checked };
       case 'strip': return { punctuation: $('stripPunctuation').value };
+      case 'affix': return { prefix: $('linePrefix').value, suffix: $('lineSuffix').value };
       default: return {};
     }
   }
