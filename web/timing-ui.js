@@ -68,10 +68,11 @@
     $('repairSummary').textContent = summary + `仅将这些间隔补至 ${report.minimum} ms。`;
     $('repairError').textContent = '';
     dialog.querySelector('details').open = false;
+    appendIssues();
     dialog.showModal();
   });
 
-  // Render large reports in batches, only when the user opens the list.
+  // Prepare the first page before opening the dialog, then append as needed.
   const list = $('issueList');
   function appendIssues() {
     const offset = list.childElementCount;
@@ -82,9 +83,6 @@
       list.append(li);
     }
   }
-  dialog.querySelector('details').addEventListener('toggle', event => {
-    if (event.target.open && report && !list.childElementCount) appendIssues();
-  });
   list.addEventListener('scroll', () => {
     if (report && list.scrollTop + list.clientHeight >= list.scrollHeight - 40) appendIssues();
   });

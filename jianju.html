@@ -371,7 +371,9 @@ dialog legend { padding: 0; color: var(--secondary); font-size: var(--caption); 
   line-height: 1.6;
   box-shadow: 0 .25rem .75rem rgb(0 0 0 / 12%);
 }
-.help:not(.dismissed):is(:hover, :focus) + [role=tooltip], [role=tooltip]:hover { display: block; }
+.help:not(.dismissed):hover + [role=tooltip],
+fieldset:not(:has(.help:hover)) .help:not(.dismissed):focus + [role=tooltip],
+[role=tooltip]:hover { display: block; }
 footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625rem; }
 
 @media (min-width: 1500px) {
@@ -470,11 +472,6 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
 }
 
 </style>
-  
-  
-  
-  
-  
 </head>
 <body>
   <header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iamFkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iLjY1IiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMxN2I5OTkiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA2ODU3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2phZGUpIiBkPSJNMzIgMEMxOSAwIDEyLjUgMCA3IDQuNVMwIDE1IDAgMzJzMS41IDIzIDcgMjcuNVMxOSA2NCAzMiA2NHMxOS41IDAgMjUtNC41UzY0IDQ5IDY0IDMyIDYyLjUgOSA1NyA0LjUgNDUgMCAzMiAwWiIvPgogIDxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE5IDE0aDI2YTkgOSAwIDAgMSA5IDl2MTRhOSA5IDAgMCAxLTkgOUgzMUwyMCA1M3EtMiAxLTItMXYtNmE5IDkgMCAwIDEtOC05VjIzYTkgOSAwIDAgMSA5LTlabTIgOGEyLjUgMi41IDAgMCAwIDAgNWgyMmEyLjUgMi41IDAgMCAwIDAtNVptMCAxMWEyLjUgMi41IDAgMCAwIDAgNWgxMmEyLjUgMi41IDAgMCAwIDAtNVptMjIgMGEyLjUgMi41IDAgMSAwIDAgNSAyLjUgMi41IDAgMSAwIDAtNVoiLz4KPC9zdmc+Cg==" width="36" height="36" alt=""><span class="sr-only">简</span></span><strong>简句</strong><span class="brand-sub">字幕文案工作台</span></div><span class="privacy"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3"/></svg>文本仅在本机处理</span></header>
@@ -1037,10 +1034,11 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
     $('repairSummary').textContent = summary + `仅将这些间隔补至 ${report.minimum} ms。`;
     $('repairError').textContent = '';
     dialog.querySelector('details').open = false;
+    appendIssues();
     dialog.showModal();
   });
 
-  // Render large reports in batches, only when the user opens the list.
+  // Prepare the first page before opening the dialog, then append as needed.
   const list = $('issueList');
   function appendIssues() {
     const offset = list.childElementCount;
@@ -1051,9 +1049,6 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
       list.append(li);
     }
   }
-  dialog.querySelector('details').addEventListener('toggle', event => {
-    if (event.target.open && report && !list.childElementCount) appendIssues();
-  });
   list.addEventListener('scroll', () => {
     if (report && list.scrollTop + list.clientHeight >= list.scrollHeight - 40) appendIssues();
   });

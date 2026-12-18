@@ -8,7 +8,7 @@ const scripts = [];
 const html = read('index.html')
   .replaceAll('jianju.svg', () => icon)
   .replace('<link rel="stylesheet" href="styles.css">', '<style>\n' + read('styles.css') + '\n</style>')
-  .replace(/<script defer src="([\w-]+\.js)"><\/script>/g, (_, name) => {
+  .replace(/^ *<script defer src="([\w-]+\.js)"><\/script>\r?\n/gm, (_, name) => {
     scripts.push(script(name));
     return '';
   })

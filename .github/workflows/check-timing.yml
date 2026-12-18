@@ -60,12 +60,12 @@ jobs:
                       for i,(mode,end,start) in enumerate([('earlier','01.90','02.10'),('later','02.00','02.20'),('split','01.95','02.15')]):
                           q('#checkTiming').click()
                           q('dialog summary').click()
-                          assert '100 ms' in q('#issueList').inner_text()
+                          assert '100 ms' in q('#issueList').inner_text(), q('#issueList').inner_text()
                           q('dialog summary').click()
                           q('.help').nth(i).hover()
                           tip=q('[role=tooltip]').nth(i)
                           assert tip.is_visible()
-                          assert tip.bounding_box()['y']>=q('dialog').bounding_box()['y']
+                          assert tip.bounding_box()['y']>=q('dialog').bounding_box()['y'], (tip.bounding_box(),q('dialog').bounding_box())
                           p.keyboard.press('Escape')
                           assert not tip.is_visible() and q('dialog').is_visible()
                           q('input[value='+mode+']').check()

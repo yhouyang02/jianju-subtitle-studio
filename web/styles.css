@@ -361,7 +361,9 @@ dialog legend { padding: 0; color: var(--secondary); font-size: var(--caption); 
   line-height: 1.6;
   box-shadow: 0 .25rem .75rem rgb(0 0 0 / 12%);
 }
-.help:not(.dismissed):is(:hover, :focus) + [role=tooltip], [role=tooltip]:hover { display: block; }
+.help:not(.dismissed):hover + [role=tooltip],
+fieldset:not(:has(.help:hover)) .help:not(.dismissed):focus + [role=tooltip],
+[role=tooltip]:hover { display: block; }
 footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625rem; }
 
 @media (min-width: 1500px) {
