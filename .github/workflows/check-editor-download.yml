@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    if: github.event.before == '69c9826a4540e93bc48b33d7d970466b1c3230bd'
+    if: github.event.before == 'ccaed67da1ed13bdc87140cbac1c08f8b2b58509'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -39,6 +39,7 @@ jobs:
                       src=q("#source")
                       assert dl.is_disabled()
                       src.fill("原文")
+                      q("#clear").click()
                       text="　甲：第一句。  \n\n\t乙：第二句🌙\n"*180
                       src.fill(text)
                       p.wait_for_timeout(200)
@@ -54,14 +55,20 @@ jobs:
                       assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
                       assert q(".toolbar button").evaluate_all("els=>els.every(e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().right<=innerWidth)")
                       assert dl.bounding_box()["y"]==q("#copy").bounding_box()["y"]
+                      q("#clear").focus()
+                      p.keyboard.press("Tab")
+                      assert dl.evaluate("e=>e===document.activeElement && e.matches(':focus-visible')")
                       before=state()
                       with p.expect_download() as ev:
-                          dl.click()
+                          dl.press('Enter')
                       assert ev.value.suggested_filename=="简句文案.txt"
                       assert ev.value.path().read_bytes()==text.encode()
                       assert before[:3]==state()[:3]
                       q("#undo").click()
+                      assert src.input_value()==""
+                      q("#undo").click()
                       assert src.input_value()=="原文"
+                      q("#redo").click()
                       q("#redo").click()
                       q("#clear").click()
                       assert dl.is_disabled()
