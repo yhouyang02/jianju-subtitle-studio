@@ -220,13 +220,15 @@ main { padding-block: 1.125rem 1.25rem; }
   gap: .625rem;
   flex-wrap: wrap;
 }
+.editor-head { container-type: inline-size; }
 .editor-head > div:first-child { min-width: 0; gap: .875rem; flex-wrap: wrap; }
 .stats, .rules-head > span, .editor-foot, footer, .muted, .hint, .rule-help {
   color: var(--secondary);
   font-size: var(--caption);
 }
 .stats, .editor-foot, .rule h3 > span, input[type=number] { font-variant-numeric: tabular-nums; }
-.toolbar { min-width: 0; flex-wrap: wrap; margin-left: auto; gap: .375rem; }
+.toolbar { min-width: 0; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; gap: .375rem; }
+.toolbar-group { display: flex; align-items: center; gap: inherit; }
 .toolbar-divider { width: 1px; height: 1.125rem; background: var(--edge); margin: 0 .18rem; }
 .text-editor {
   appearance: none;
@@ -471,14 +473,17 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   input[type=checkbox] { width: 1.125rem; height: 1.125rem; }
   .toolbar, .rule-action { gap: .5rem; }
 }
-@media (max-width: 940px) and (min-width: 761px) {
+@container (max-width: 40rem) {
   .toolbar .glyph { display: none; }
 }
-@media (max-width: 430px) {
-  .toolbar .glyph { display: none; }
+@container (max-width: 23rem) {
   .toolbar { gap: .25rem; }
-  .toolbar-divider { margin-inline: 0; }
-  .toolbar button { padding-inline: .48rem; }
+  .toolbar-divider { display: none; }
+  .toolbar button { padding-inline: .375rem; }
+}
+@container (max-width: 18.5rem) {
+  .toolbar, .toolbar-group { width: 100%; }
+  .toolbar button { flex: 1; }
 }
 @media (prefers-contrast: more) {
   :root {

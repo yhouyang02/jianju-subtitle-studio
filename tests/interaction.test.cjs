@@ -38,12 +38,20 @@ function setup() {
   doc.getElementById = id => { assert.ok(ids[id], 'Missing DOM ID ' + id); return ids[id]; };
   doc.querySelectorAll = selector => { assert.equal(selector, '[data-action]'); return buttons; };
   doc.execCommand = () => false;
-  const copied = [];
-  const context = { document: doc, window: { SubtitleEngine: E, TextHistory: History }, navigator: { clipboard: { writeText: async text => { copied.push(text); } } }, setTimeout: () => 1, clearTimeout() {} };
+  const copied = [], downloads = [];
+  doc.createElement = tag => {
+    assert.equal(tag, 'a');
+    return { click() { downloads.push({ name: this.download, blob: this.href }); } };
+  };
+  const context = {
+    document: doc, window: { SubtitleEngine: E, TextHistory: History },
+    navigator: { clipboard: { writeText: async text => { copied.push(text); } } },
+    Blob, URL: { createObjectURL: blob => blob }, setTimeout: () => 1, clearTimeout() {}
+  };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../web/app.js'), 'utf8'), context);
   const type = text => { ids.source.fire('beforeinput', { inputType: 'insertFromPaste' }); ids.source.value = text; ids.source.fire('input', { inputType: 'insertFromPaste' }); };
   const execute = action => buttons.find(b => b.dataset.action === action).fire('click');
-  return { ids, doc, buttons, type, execute, copied, html, focused: () => focused };
+  return { ids, doc, buttons, type, execute, copied, downloads, html, focused: () => focused };
 }
 test('七个独立文本操作，空编辑器也能校验字幕文件', () => {
   const ui = setup();
@@ -124,6 +132,26 @@ test('切句和句末符号操作保持独立；可复制当前手调文本', as
   execute('strip'); assert.equal(ids.source.value, '你好\n世界');
   type('你好\n世界呀'); ids.copy.fire('click');
   await Promise.resolve(); assert.equal(copied[0], '你好\n世界呀');
+});
+test('下载 TXT 包含手调后的完整文案，保留空白、选区和撤销历史', async () => {
+  const { ids, type, downloads } = setup();
+  assert.ok(ids.downloadText.disabled);
+  const text = '　甲：你好！  \n\n\t乙：🌙\n';
+  type('原文');
+  type(text);
+  ids.source.setSelectionRange(1, 3);
+  assert.ok(!ids.downloadText.disabled);
+  ids.downloadText.fire('click');
+  assert.equal(downloads.length, 1);
+  assert.match(downloads[0].name, /\.txt$/);
+  assert.deepEqual(Buffer.from(await downloads[0].blob.arrayBuffer()), Buffer.from(text));
+  assert.deepEqual([ids.source.selectionStart, ids.source.selectionEnd], [1, 3]);
+  ids.undo.fire('click');
+  assert.equal(ids.source.value, '原文');
+  ids.clear.fire('click');
+  assert.ok(ids.downloadText.disabled);
+  ids.undo.fire('click');
+  assert.ok(!ids.downloadText.disabled);
 });
 test('清空可撤销；文本编辑区快捷键由统一历史接管，参数输入保持原生撤销', () => {
   const { ids, doc, type } = setup();

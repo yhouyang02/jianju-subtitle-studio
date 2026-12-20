@@ -230,13 +230,15 @@ main { padding-block: 1.125rem 1.25rem; }
   gap: .625rem;
   flex-wrap: wrap;
 }
+.editor-head { container-type: inline-size; }
 .editor-head > div:first-child { min-width: 0; gap: .875rem; flex-wrap: wrap; }
 .stats, .rules-head > span, .editor-foot, footer, .muted, .hint, .rule-help {
   color: var(--secondary);
   font-size: var(--caption);
 }
 .stats, .editor-foot, .rule h3 > span, input[type=number] { font-variant-numeric: tabular-nums; }
-.toolbar { min-width: 0; flex-wrap: wrap; margin-left: auto; gap: .375rem; }
+.toolbar { min-width: 0; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; gap: .375rem; }
+.toolbar-group { display: flex; align-items: center; gap: inherit; }
 .toolbar-divider { width: 1px; height: 1.125rem; background: var(--edge); margin: 0 .18rem; }
 .text-editor {
   appearance: none;
@@ -481,14 +483,17 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   input[type=checkbox] { width: 1.125rem; height: 1.125rem; }
   .toolbar, .rule-action { gap: .5rem; }
 }
-@media (max-width: 940px) and (min-width: 761px) {
+@container (max-width: 40rem) {
   .toolbar .glyph { display: none; }
 }
-@media (max-width: 430px) {
-  .toolbar .glyph { display: none; }
+@container (max-width: 23rem) {
   .toolbar { gap: .25rem; }
-  .toolbar-divider { margin-inline: 0; }
-  .toolbar button { padding-inline: .48rem; }
+  .toolbar-divider { display: none; }
+  .toolbar button { padding-inline: .375rem; }
+}
+@container (max-width: 18.5rem) {
+  .toolbar, .toolbar-group { width: 100%; }
+  .toolbar button { flex: 1; }
 }
 @media (prefers-contrast: more) {
   :root {
@@ -522,7 +527,21 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
     <div class="intro" id="editorIntro"><p>粘贴文案 → 执行一项操作 → 检查并微调 → 继续处理</p></div>
     <div class="workspace" id="editorPanel" role="tabpanel" aria-labelledby="editorTab">
       <section class="editor panel" aria-labelledby="editor-title">
-        <div class="editor-head"><div><h2 id="editor-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M10 14l1-4 8-8 3 3-8 8-4 1Z"/></svg>文案编辑</h2><span class="stats" id="textStats">0 字 · 0 行</span></div><div class="toolbar"><button id="undo" disabled title="撤销（⌘Z / Ctrl+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5-6 6 6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销</button><button id="redo" disabled title="重做（⌘⇧Z / Ctrl+Shift+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg>重做</button><span class="toolbar-divider"></span><button id="clear"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 14q0 1 2 1h6q2 0 2-1l1-14M10 10v7m4-7v7"/></svg>清空</button><button class="primary" id="copy" disabled><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2Zm-6 8V5q0-2 2-2h10"/></svg>复制全文</button></div></div>
+        <div class="editor-head">
+          <div><h2 id="editor-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M10 14l1-4 8-8 3 3-8 8-4 1Z"/></svg>文案编辑</h2><span class="stats" id="textStats">0 字 · 0 行</span></div>
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <button id="undo" disabled title="撤销（⌘Z / Ctrl+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5-6 6 6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销</button>
+              <button id="redo" disabled title="重做（⌘⇧Z / Ctrl+Shift+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg>重做</button>
+              <button id="clear"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 14q0 1 2 1h6q2 0 2-1l1-14M10 10v7m4-7v7"/></svg>清空</button>
+            </div>
+            <div class="toolbar-group">
+              <span class="toolbar-divider" aria-hidden="true"></span>
+              <button id="downloadText" disabled><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>下载 TXT</button>
+              <button class="primary" id="copy" disabled><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2Zm-6 8V5q0-2 2-2h10"/></svg>复制全文</button>
+            </div>
+          </div>
+        </div>
         <label class="sr-only" for="source">文案，可直接编辑</label>
         <textarea id="source" class="text-editor" spellcheck="false" placeholder="在这里粘贴 TXT 剧本文案…&#10;&#10;右侧每项操作都独立执行，处理结果直接显示在这里。&#10;随时检查、修改，再选择下一项操作。"></textarea>
         <div class="editor-foot"><span>可直接编辑 · 操作后可撤销</span><span id="historyStatus">未修改</span></div>
@@ -765,6 +784,14 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
 
 </script>
 <script>
+function downloadTextFile(text, filename) {
+  const anchor = document.createElement('a');
+  anchor.download = filename;
+  anchor.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+}
+
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -849,6 +876,7 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
     $('undo').disabled = !history.canUndo;
     $('redo').disabled = !history.canRedo;
     $('copy').disabled = !editor.value.length;
+    $('downloadText').disabled = !editor.value.length;
     $('clear').disabled = !editor.value.length;
     document.querySelectorAll('[data-action]').forEach(button => { button.disabled = !editor.value.length; });
     clearTimeout(statsTimer);
@@ -929,6 +957,15 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   $('redo').addEventListener('click', redo);
   $('clear').addEventListener('click', () => {
     if (changeText('')) { $('historyStatus').textContent = '已清空'; notify('文案已清空，可点击「撤销」恢复。'); }
+  });
+  $('downloadText').addEventListener('click', () => {
+    if (!editor.value.length) return;
+    try {
+      downloadTextFile(editor.value, '简句文案.txt');
+      notify('已发起 TXT 下载。');
+    } catch {
+      notify('无法下载 TXT，请复制全文后手动保存。', 'error');
+    }
   });
   $('copy').addEventListener('click', async () => {
     if (!editor.value.length) return;
@@ -1178,11 +1215,8 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
 
   function download(extension) {
     if (!corrected) return;
-    const anchor = document.createElement('a');
-    anchor.download = fileInput.files[0].name.replace(/\.[^.]+$/, '') + '-修正.' + extension;
-    anchor.href = URL.createObjectURL(new Blob([corrected], { type: 'text/plain;charset=utf-8' }));
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+    const filename = fileInput.files[0].name.replace(/\.[^.]+$/, '') + '-修正.' + extension;
+    downloadTextFile(corrected, filename);
   }
   $('saveLrc').addEventListener('click', () => download('lrc'));
   $('saveTxt').addEventListener('click', () => download('txt'));

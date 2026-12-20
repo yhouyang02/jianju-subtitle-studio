@@ -1,3 +1,11 @@
+function downloadTextFile(text, filename) {
+  const anchor = document.createElement('a');
+  anchor.download = filename;
+  anchor.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+}
+
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -82,6 +90,7 @@
     $('undo').disabled = !history.canUndo;
     $('redo').disabled = !history.canRedo;
     $('copy').disabled = !editor.value.length;
+    $('downloadText').disabled = !editor.value.length;
     $('clear').disabled = !editor.value.length;
     document.querySelectorAll('[data-action]').forEach(button => { button.disabled = !editor.value.length; });
     clearTimeout(statsTimer);
@@ -162,6 +171,15 @@
   $('redo').addEventListener('click', redo);
   $('clear').addEventListener('click', () => {
     if (changeText('')) { $('historyStatus').textContent = '已清空'; notify('文案已清空，可点击「撤销」恢复。'); }
+  });
+  $('downloadText').addEventListener('click', () => {
+    if (!editor.value.length) return;
+    try {
+      downloadTextFile(editor.value, '简句文案.txt');
+      notify('已发起 TXT 下载。');
+    } catch {
+      notify('无法下载 TXT，请复制全文后手动保存。', 'error');
+    }
   });
   $('copy').addEventListener('click', async () => {
     if (!editor.value.length) return;

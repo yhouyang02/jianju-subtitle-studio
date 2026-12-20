@@ -123,11 +123,8 @@
 
   function download(extension) {
     if (!corrected) return;
-    const anchor = document.createElement('a');
-    anchor.download = fileInput.files[0].name.replace(/\.[^.]+$/, '') + '-修正.' + extension;
-    anchor.href = URL.createObjectURL(new Blob([corrected], { type: 'text/plain;charset=utf-8' }));
-    anchor.click();
-    setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+    const filename = fileInput.files[0].name.replace(/\.[^.]+$/, '') + '-修正.' + extension;
+    downloadTextFile(corrected, filename);
   }
   $('saveLrc').addEventListener('click', () => download('lrc'));
   $('saveTxt').addEventListener('click', () => download('txt'));
