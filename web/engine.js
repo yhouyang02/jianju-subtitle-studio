@@ -87,6 +87,21 @@
         if (!symbols(options.punctuation || '').size) throw new Error('请填写需要去除的句末符号。');
         text = text.split('\n').map(l => stripEnd(l, options.punctuation)).join('\n');
         break;
+      case 'affix': {
+        const { prefix = '', suffix = '' } = options;
+        if (!prefix && !suffix) throw new Error('请至少填写行首或行尾文字。');
+        if (/[\r\n]/.test(prefix + suffix)) throw new Error('行首和行尾文字仅支持单行输入。');
+        let size = text.length;
+        text = text.split('\n').map(line => {
+          const body = line.trim();
+          if (!body) return line;
+          size += prefix.length + suffix.length;
+          if (size > 500000) throw new Error('添加后超过 50 万个 UTF-16 字符，请分段处理。');
+          const start = line.length - line.trimStart().length;
+          return line.slice(0, start) + prefix + body + suffix + line.slice(start + body.length);
+        }).join('\n');
+        break;
+      }
       default: throw new Error('未知操作，请选择一项规则。');
     }
     return { text, changed: text !== input, warnings };

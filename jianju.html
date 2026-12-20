@@ -80,6 +80,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background: var(--canvas);
@@ -297,6 +298,116 @@ main { padding-block: 1.125rem 1.25rem; }
 .rule-help { padding: .625rem 1.125rem; }
 .rule-help summary { min-height: var(--target); line-height: var(--target); color: var(--ink); font-weight: 500; }
 .rule-help p { margin: .625rem 0; }
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding: .1875rem;
+  background: var(--control);
+  border-radius: .625rem;
+}
+.tabs button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--secondary);
+  padding-inline: 1.125rem;
+  transition: none;
+  font-weight: 600;
+}
+.tabs button[aria-selected=true] {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  color: var(--accent-ink);
+}
+#timingPanel { grid-row: 1 / -1; overflow: auto; min-height: 0; }
+.timing-card { max-width: 39rem; margin: clamp(0rem, 4vh, 3rem) auto 0; }
+.timing-card h2 { padding: 1.125rem; border-bottom: 1px solid var(--divider); }
+.timing-card .rule { padding-block: 1.125rem; }
+.timing-card .split-options { margin: 1rem 0 0; }
+.timing-card pre { background: var(--shelf); padding: .75rem; line-height: 1.7; white-space: pre-wrap; }
+.file-drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .375rem;
+  background: var(--shelf);
+  border: 1px dashed var(--field-edge);
+  border-radius: var(--control-radius);
+  padding: 2rem .5rem;
+  text-align: center;
+}
+.file-drop .glyph { color: var(--accent); width: 1.75rem; height: 1.75rem; margin-bottom: .375rem; }
+.file-drop:hover, .file-drop:focus-within { border-color: var(--accent); background: var(--tint); }
+.file-drop:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+#fileLabel { font-weight: 500; overflow-wrap: anywhere; }
+#timingFile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#timingStatus:not(:empty), #repairError:not(:empty) {
+  margin-top: .75rem;
+  padding: .625rem .75rem;
+  font-size: var(--caption);
+  border-radius: var(--control-radius);
+  background: var(--shelf);
+}
+#timingStatus.error, #repairError:not(:empty) { background: var(--error-bg); color: var(--error); }
+#downloads:not([hidden]), .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+  justify-content: flex-end;
+  margin-top: .875rem;
+}
+#downloads button, #applyRepair { background: var(--tint); color: var(--accent-ink); border-color: var(--button-edge); }
+#downloads button:hover, #applyRepair:hover { background: var(--tint-hover); }
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: var(--panel-radius);
+  width: min(26rem, 94vw);
+  padding: 1.25rem;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: rgb(0 0 0 / 32%); }
+#repairSummary { margin-block: .625rem; }
+dialog summary { color: var(--accent-ink); font-size: var(--caption); line-height: var(--target); }
+#issueList {
+  list-style: none;
+  font-size: var(--caption);
+  font-variant-numeric: tabular-nums;
+  max-height: min(9rem, 24vh);
+  overflow: auto;
+  margin: 0;
+  background: var(--shelf);
+  padding: .5rem;
+  line-height: 1.8;
+}
+dialog fieldset { margin: .875rem 0 0; padding: 0; border: none; min-width: 0; }
+dialog legend { padding: 0; color: var(--secondary); font-size: var(--caption); margin-bottom: .25rem; }
+.method, .method label { display: flex; align-items: center; }
+.method { position: relative; justify-content: space-between; }
+.method label { cursor: pointer; gap: .625rem; min-height: var(--target); flex: auto; }
+.method input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+.help { background: transparent; border: none; color: var(--secondary); border-radius: 50%; padding: 0; }
+.help::before { content: ""; position: absolute; width: 1rem; height: 1rem; border-radius: 50%; border: 1px solid; }
+[role=tooltip] {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  bottom: 100%;
+  inset-inline: 0;
+  background: var(--paper);
+  padding: .75rem;
+  border-radius: var(--control-radius);
+  border: 1px solid var(--field-edge);
+  font-size: var(--caption);
+  line-height: 1.6;
+  box-shadow: 0 .25rem .75rem rgb(0 0 0 / 12%);
+}
+.help:not(.dismissed):hover + [role=tooltip],
+fieldset:not(:has(.help:hover)) .help:not(.dismissed):focus-visible + [role=tooltip] { display: block; }
+@media (hover: none) {
+  .help:not(.dismissed):focus + [role=tooltip] { display: block; }
+}
 footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625rem; }
 
 @media (min-width: 1500px) {
@@ -310,6 +421,8 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
 }
 /* Two sibling scroll areas. The controls must never move the current subtitle. */
 @media (min-width: 761px) {
+  .topbar { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .privacy { justify-self: end; }
   body, main, .editor { grid-template-columns: minmax(0, 1fr); }
   body {
     height: 100vh;
@@ -351,6 +464,8 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   .workspace { grid-template-columns: minmax(0,1fr); }
   .privacy { font-size: .625rem; }
   .brand-sub { display: none; }
+  .tabs { width: 100%; order: 1; margin-top: .375rem; }
+  .timing-card { margin-top: 0; }
   .intro { font-size: .875rem; }
   .text-editor { height: 420px; min-height: 14rem; }
   .toolbar { gap: .375rem; }
@@ -395,15 +510,17 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
 }
 
 </style>
-  
-  
-  
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iamFkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iLjY1IiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMxN2I5OTkiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA2ODU3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2phZGUpIiBkPSJNMzIgMEMxOSAwIDEyLjUgMCA3IDQuNVMwIDE1IDAgMzJzMS41IDIzIDcgMjcuNVMxOSA2NCAzMiA2NHMxOS41IDAgMjUtNC41UzY0IDQ5IDY0IDMyIDYyLjUgOSA1NyA0LjUgNDUgMCAzMiAwWiIvPgogIDxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE5IDE0aDI2YTkgOSAwIDAgMSA5IDl2MTRhOSA5IDAgMCAxLTkgOUgzMUwyMCA1M3EtMiAxLTItMXYtNmE5IDkgMCAwIDEtOC05VjIzYTkgOSAwIDAgMSA5LTlabTIgOGEyLjUgMi41IDAgMCAwIDAgNWgyMmEyLjUgMi41IDAgMCAwIDAtNVptMCAxMWEyLjUgMi41IDAgMCAwIDAgNWgxMmEyLjUgMi41IDAgMCAwIDAtNVptMjIgMGEyLjUgMi41IDAgMSAwIDAgNSAyLjUgMi41IDAgMSAwIDAtNVoiLz4KPC9zdmc+Cg==" width="36" height="36" alt=""><span class="sr-only">简</span></span><strong>简句</strong><span class="brand-sub">字幕文案工作台</span></div><span class="privacy"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3"/></svg>文本仅在本机处理</span></header>
+  <header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iamFkZSIgeDE9IjAiIHkxPSIwIiB4Mj0iLjY1IiB5Mj0iMSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiMxN2I5OTkiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA2ODU3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cGF0aCBmaWxsPSJ1cmwoI2phZGUpIiBkPSJNMzIgMEMxOSAwIDEyLjUgMCA3IDQuNVMwIDE1IDAgMzJzMS41IDIzIDcgMjcuNVMxOSA2NCAzMiA2NHMxOS41IDAgMjUtNC41UzY0IDQ5IDY0IDMyIDYyLjUgOSA1NyA0LjUgNDUgMCAzMiAwWiIvPgogIDxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE5IDE0aDI2YTkgOSAwIDAgMSA5IDl2MTRhOSA5IDAgMCAxLTkgOUgzMUwyMCA1M3EtMiAxLTItMXYtNmE5IDkgMCAwIDEtOC05VjIzYTkgOSAwIDAgMSA5LTlabTIgOGEyLjUgMi41IDAgMCAwIDAgNWgyMmEyLjUgMi41IDAgMCAwIDAtNVptMCAxMWEyLjUgMi41IDAgMCAwIDAgNWgxMmEyLjUgMi41IDAgMCAwIDAtNVptMjIgMGEyLjUgMi41IDAgMSAwIDAgNSAyLjUgMi41IDAgMSAwIDAtNVoiLz4KPC9zdmc+Cg==" width="36" height="36" alt=""><span class="sr-only">简</span></span><strong>简句</strong><span class="brand-sub">字幕文案工作台</span></div>
+    <div class="tabs" role="tablist" aria-label="工作台">
+      <button id="editorTab" role="tab" aria-selected="true" aria-controls="editorPanel">文案编辑</button>
+      <button id="timingTab" role="tab" aria-selected="false" aria-controls="timingPanel" tabindex="-1">LRC 校验</button>
+    </div>
+    <span class="privacy"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3"/></svg>文本仅在本机处理</span></header>
   <main>
-    <div class="intro"><p>粘贴文案 → 执行一项操作 → 检查并微调 → 继续处理</p></div>
-    <div class="workspace">
+    <div class="intro" id="editorIntro"><p>粘贴文案 → 执行一项操作 → 检查并微调 → 继续处理</p></div>
+    <div class="workspace" id="editorPanel" role="tabpanel" aria-labelledby="editorTab">
       <section class="editor panel" aria-labelledby="editor-title">
         <div class="editor-head"><div><h2 id="editor-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M10 14l1-4 8-8 3 3-8 8-4 1Z"/></svg>文案编辑</h2><span class="stats" id="textStats">0 字 · 0 行</span></div><div class="toolbar"><button id="undo" disabled title="撤销（⌘Z / Ctrl+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5-6 6 6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销</button><button id="redo" disabled title="重做（⌘⇧Z / Ctrl+Shift+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg>重做</button><span class="toolbar-divider"></span><button id="clear"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 14q0 1 2 1h6q2 0 2-1l1-14M10 10v7m4-7v7"/></svg>清空</button><button class="primary" id="copy" disabled><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2Zm-6 8V5q0-2 2-2h10"/></svg>复制全文</button></div></div>
         <label class="sr-only" for="source">文案，可直接编辑</label>
@@ -411,7 +528,7 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
         <div class="editor-foot"><span>可直接编辑 · 操作后可撤销</span><span id="historyStatus">未修改</span></div>
         <div id="notice" class="notice" role="status" aria-live="polite">从右侧选择一项操作开始。</div>
       </section>
-      <aside class="rules panel" aria-labelledby="rules-title" tabindex="0">
+      <aside class="rules panel" id="rulesPanel" aria-labelledby="rules-title" tabindex="0">
         <div class="rules-head"><h2 id="rules-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>文本操作</h2><span>每次仅执行所选一项</span></div>
         <section class="rule"><h3><span>01</span>移除空行</h3><p class="hint">移除空白行，包括只有空格或制表符的行。</p><div class="rule-action"><button data-action="empty">执行</button></div></section>
         <section class="rule"><h3><span>02</span>移除指定开头的行</h3><label for="prefixes">行前缀 <span class="muted">每次输入一个</span></label><input id="prefixes" type="text" placeholder="例如：旁白：" spellcheck="false"><div class="rule-action"><label class="check-row"><input type="checkbox" id="ignoreIndent" checked>忽略行首空格</label><button data-action="prefix">执行</button></div></section>
@@ -419,11 +536,81 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
         <section class="rule"><h3><span>04</span>移除指定片段</h3><div class="field-pair"><div><label for="rangeStart">开始标记</label><input id="rangeStart" type="text" placeholder="例如：【" spellcheck="false"></div><div><label for="rangeEnd">结束标记</label><input id="rangeEnd" type="text" placeholder="例如：】" spellcheck="false"></div></div><div class="rule-action"><p class="hint">包含首尾标记，可跨行，不处理嵌套。</p><button data-action="range">执行</button></div></section>
         <section class="rule"><h3><span>05</span>按标点切分短句</h3><label for="splitPunctuation">切句标点 <span class="muted">连续输入，无需分隔</span></label><input id="splitPunctuation" type="text" value="，。！？；,.!?;" spellcheck="false"><div class="split-options"><label for="minimum">最少字数 <input id="minimum" type="number" inputmode="numeric" min="1" max="10000" value="10"> 字</label><label class="check-row"><input id="keep" type="checkbox" checked>保留句末标点</label></div><p class="hint">达标后遇到标点才切分，短尾并回前句；原有换行保留。</p><div class="rule-action"><button data-action="split">执行</button></div></section>
         <section class="rule"><h3><span>06</span>去除句末标点</h3><label for="stripPunctuation">要去除的符号</label><input id="stripPunctuation" type="text" value="，。！？；：、,.!?;:" spellcheck="false"><div class="rule-action"><p class="hint">只处理每行结尾，保留句中标点。</p><button data-action="strip">执行</button></div></section>
+        <section class="rule">
+          <h3><span>07</span>添加行首与行尾</h3>
+          <div class="field-pair">
+            <div><label for="linePrefix">行首文字</label><input id="linePrefix" type="text" placeholder="例如：“" spellcheck="false"></div>
+            <div><label for="lineSuffix">行尾文字</label><input id="lineSuffix" type="text" placeholder="例如：”" spellcheck="false"></div>
+          </div>
+          <div class="rule-action"><p class="hint">可只填一项。跳过空白行，保留缩进。</p><button data-action="affix">执行</button></div>
+        </section>
         <details class="rule-help"><summary>匹配与字数说明</summary><p>所有匹配为区分大小写的普通文本。每次执行只应用当前一项，其他设置不会生效。移除片段或替换后产生的空行会保留，需要时手动执行「移除空行」。</p><p>字数不计空白、标点；汉字、字母、数字各计 1 字，组合 emoji 按 1 字计算。原有换行不合并，整行不足 n 字时保留。未闭合片段保留并提示；不处理嵌套。</p><p>连续标点和其后的右引号作为一组切分。不保留句末标点时只移除切分后行末的指定标点，合并到句中的标点保留。去除句末标点也识别右引号内的标点。</p></details>
       </aside>
     </div>
+    <section id="timingPanel" role="tabpanel" aria-labelledby="timingTab" hidden>
+      <div class="timing-card panel">
+        <h2><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>字幕间隔校验</h2>
+        <div class="rule">
+          <div class="file-drop">
+            <input type="file" id="timingFile" accept=".lrc,.txt" aria-labelledby="fileLabel" aria-describedby="fileHint">
+            <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span id="fileLabel">选择字幕文件或拖放到这里</span>
+            <p id="fileHint" class="hint">LRC 或同格式 TXT · UTF-8 · 最大 5 MB</p>
+          </div>
+          <div class="rule-action split-options">
+            <label for="minGap">最小间隔 <input type="number" id="minGap" value="200" min="0" step="1" inputmode="numeric"> ms</label>
+            <button id="checkTiming">校验</button>
+          </div>
+          <p id="timingStatus" role="status"></p>
+          <div id="downloads" hidden>
+            <button id="saveLrc">下载 LRC</button>
+            <button id="saveTxt">下载 TXT</button>
+          </div>
+        </div>
+        <details class="rule-help">
+          <summary>字幕格式示例</summary>
+          <p>每句第一行是开始时间和正文，下一行只写结束时间。时间戳支持两位或三位小数。</p>
+          <pre>[00:08.00]灯亮了。
+[00:10.00]
+[00:10.10]我们走吧。
+[00:12.00]</pre>
+          <p>两句相隔 100 ms。最小间隔设为 200 ms 时，需要补足 100 ms。</p>
+        </details>
+      </div>
+    </section>
   </main>
-  <footer><span>无需登录 · 无需联网 · 不保存文案</span><span>字幕文案工作台v3.0.1</span></footer>
+  <footer><span>无需登录 · 无需联网 · 不保存文案</span><span>字幕文案工作台v3.1.0</span></footer>
+  <dialog id="repairDialog" aria-labelledby="repairTitle" aria-describedby="repairSummary">
+    <h2 id="repairTitle">是否修正字幕间隔？</h2>
+    <p id="repairSummary"></p>
+    <details>
+      <summary>查看不合格间隔</summary>
+      <ul id="issueList" tabindex="0" aria-label="不合格间隔"></ul>
+    </details>
+    <fieldset>
+      <legend>修正方式</legend>
+      <div class="method">
+        <label><input type="radio" name="method" value="earlier">提前上句结束</label>
+        <button class="help" aria-label="了解提前上句结束" aria-describedby="endTip">?</button>
+        <span id="endTip" role="tooltip">只缩短上一句。例：间隔从 100 ms 补到 200 ms，上句结束从 10.000 秒提前到 9.900 秒，下句仍在 10.100 秒开始。</span>
+      </div>
+      <div class="method">
+        <label><input type="radio" name="method" value="later">延后下句开始</label>
+        <button class="help" aria-label="了解延后下句开始" aria-describedby="startTip">?</button>
+        <span id="startTip" role="tooltip">只缩短下一句。例：间隔从 100 ms 补到 200 ms，上句仍在 10.000 秒结束，下句开始从 10.100 秒延后到 10.200 秒。</span>
+      </div>
+      <div class="method">
+        <label><input type="radio" name="method" value="split" checked>两端均分</label>
+        <button class="help" aria-label="了解两端均分" aria-describedby="splitTip">?</button>
+        <span id="splitTip" role="tooltip">两句各缩短一半差额。例：间隔从 100 ms 补到 200 ms，上句结束从 10.000 秒提前到 9.950 秒，下句开始从 10.100 秒延后到 10.150 秒。多出的 1 ms 由下句承担。</span>
+      </div>
+    </fieldset>
+    <p id="repairError" role="alert"></p>
+    <div class="dialog-actions">
+      <button id="cancelRepair" autofocus>暂不修正</button>
+      <button id="applyRepair">确认修正</button>
+    </div>
+  </dialog>
 <script>
 /* Pure text transformations; shared by the browser and Node's test runner. */
 (function (root) {
@@ -514,6 +701,21 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
         if (!symbols(options.punctuation || '').size) throw new Error('请填写需要去除的句末符号。');
         text = text.split('\n').map(l => stripEnd(l, options.punctuation)).join('\n');
         break;
+      case 'affix': {
+        const { prefix = '', suffix = '' } = options;
+        if (!prefix && !suffix) throw new Error('请至少填写行首或行尾文字。');
+        if (/[\r\n]/.test(prefix + suffix)) throw new Error('行首和行尾文字仅支持单行输入。');
+        let size = text.length;
+        text = text.split('\n').map(line => {
+          const body = line.trim();
+          if (!body) return line;
+          size += prefix.length + suffix.length;
+          if (size > 500000) throw new Error('添加后超过 50 万个 UTF-16 字符，请分段处理。');
+          const start = line.length - line.trimStart().length;
+          return line.slice(0, start) + prefix + body + suffix + line.slice(start + body.length);
+        }).join('\n');
+        break;
+      }
       default: throw new Error('未知操作，请选择一项规则。');
     }
     return { text, changed: text !== input, warnings };
@@ -568,15 +770,46 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   const $ = id => document.getElementById(id);
   const editor = $('source'), engine = window.SubtitleEngine;
   const history = new window.TextHistory(view());
-  const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点' };
+  const titles = { empty: '移除空行', prefix: '移除指定开头的行', replace: '替换文本', range: '移除指定片段', split: '按标点切分短句', strip: '去除句末标点', affix: '添加行首与行尾' };
   const initialNotice = $('notice').textContent;
+  const tabs = [$('editorTab'), $('timingTab')];
+  let editorScroll = 0, rulesScroll = 0;
+  function switchTab(selected) {
+    const editing = selected === tabs[0];
+    if (editing === !$('editorPanel').hidden) return;
+    if (!editing) {
+      editorScroll = editor.scrollTop;
+      rulesScroll = $('rulesPanel').scrollTop;
+    }
+    for (const tab of tabs) {
+      tab.setAttribute('aria-selected', String(tab === selected));
+      tab.tabIndex = tab === selected ? 0 : -1;
+    }
+    $('editorIntro').hidden = $('editorPanel').hidden = !editing;
+    $('timingPanel').hidden = editing;
+    if (editing) {
+      editor.scrollTop = editorScroll;
+      $('rulesPanel').scrollTop = rulesScroll;
+    }
+  }
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => switchTab(tab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(t => t !== tab);
+      switchTab(next);
+      next.focus();
+    });
+  }
   let statsTimer, invalidField;
   const fields = {
     prefix: ['prefixes'],
     replace: ['replaceFrom'],
     range: ['rangeStart', 'rangeEnd'],
     split: ['splitPunctuation', 'minimum'],
-    strip: ['stripPunctuation']
+    strip: ['stripPunctuation'],
+    affix: ['linePrefix', 'lineSuffix']
   };
   function clearError() {
     if (!invalidField) return;
@@ -587,6 +820,7 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   function flagField(action) {
     const id = fields[action]?.find(name => {
       const value = $(name).value;
+      if (action === 'affix') return !$('linePrefix').value && !$('lineSuffix').value;
       if (name === 'minimum') {
         const n = Number(value);
         return !Number.isInteger(n) || n < 1 || n > 10000;
@@ -602,7 +836,7 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
   }
   for (const id of Object.values(fields).flat()) {
     $(id).addEventListener('input', () => {
-      if (invalidField === $(id)) notify(initialNotice);
+      if (invalidField === $(id) || (invalidField === $('linePrefix') && id === 'lineSuffix')) notify(initialNotice);
     });
   }
   function view() { return { text: editor.value, start: editor.selectionStart, end: editor.selectionEnd, scroll: editor.scrollTop }; }
@@ -653,6 +887,7 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
       case 'range': return { start: $('rangeStart').value, end: $('rangeEnd').value };
       case 'split': return { punctuation: $('splitPunctuation').value, minimum: Number($('minimum').value), keep: $('keep').checked };
       case 'strip': return { punctuation: $('stripPunctuation').value };
+      case 'affix': return { prefix: $('linePrefix').value, suffix: $('lineSuffix').value };
       default: return {};
     }
   }
@@ -711,7 +946,7 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
     }
   });
   document.addEventListener('keydown', event => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
+    if ($('editorPanel').hidden || !(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
     const target = event.target;
     if (target !== editor && (target?.matches?.('input, textarea, [contenteditable="true"]'))) return;
     const key = event.key.toLowerCase();
@@ -721,6 +956,236 @@ footer { gap: .5rem; flex-wrap: wrap; padding-bottom: 1.25rem; font-size: .625re
     }
   });
   refresh(true);
+})();
+
+</script>
+<script>
+// Explicit start/end LRC pairs. Retain source offsets so only edited tags change.
+(function (root) {
+  'use strict';
+  const tag = /^\[(\d{2,6}):([0-5]\d)\.(\d{2,3})\]/;
+  const metadata = /^\[(?:ar|al|ti|au|by|re|ve|length|la|id|tool|kana|artist|title):[^\[\]]*\]$|^\[offset:[+-]?\d+\]$/i;
+
+  function parse(source) {
+    const cues = [];
+    let start;
+    const lines = source.split(/(\r\n|\n|\r)/);
+    let offset = 0;
+    for (let i = 0; i < lines.length; i += 2) {
+      const line = lines[i], number = i / 2 + 1;
+      const raw = line.trimStart();
+      const position = offset + line.length - raw.length;
+      offset += line.length + (lines[i + 1] || '').length;
+      if (!raw || (!start && !cues.length && metadata.test(raw.trimEnd()))) continue;
+      const fail = reason => { throw new Error(`格式错误：第 ${number} 行${reason}。`); };
+      const match = tag.exec(raw);
+      if (!match || raw.includes('\0')) fail('需要 [分:秒.百分秒] 或 [分:秒.毫秒] 时间戳');
+      const [stamp, minutes, seconds, fraction] = match;
+      const ms = Number(minutes) * 60000 + Number(seconds) * 1000 + Number(fraction.padEnd(3, '0'));
+      const mark = { ms, position, stamp, number };
+      const content = raw.slice(stamp.length).trim();
+      if (/\[\d+:/.test(content)) fail('含多个时间戳，请将起止时间分行');
+      if (content) {
+        if (start) fail('之前缺少独立的结束时间戳，无法推算句间隔');
+        if (cues.length && ms < cues.at(-1).start.ms) fail('的开始时间早于上一句的开始时间');
+        start = mark;
+      } else {
+        if (!start) fail('的结束时间戳没有对应的字幕');
+        if (ms <= start.ms) fail('的结束时间必须晚于本句开始时间');
+        cues.push({ start, end: mark });
+        start = null;
+      }
+    }
+    if (start) throw new Error(`格式错误：第 ${start.number} 行的字幕缺少结束时间戳。`);
+    if (!cues.length) throw new Error('格式错误：没有找到带起止时间的字幕。');
+    return { source, cues };
+  }
+
+  function check(document, minimum) {
+    if (!Number.isSafeInteger(minimum) || minimum < 0) throw new Error('最小间隔请输入非负整数（ms）。');
+    const { cues } = document;
+    const issues = [];
+    for (let i = 1; i < cues.length; i++) {
+      const gap = cues[i].start.ms - cues[i - 1].end.ms;
+      if (gap < minimum) issues.push({ index: i, gap });
+    }
+    return { document, minimum, issues };
+  }
+
+  function format(ms, stamp) {
+    const minutes = String(Math.floor(ms / 60000)).padStart(stamp.indexOf(':') - 1, '0');
+    const seconds = String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+    const fraction = String(ms % 1000).padStart(3, '0');
+    const digits = ms % 10 || /\.\d{3}\]/.test(stamp) ? 3 : 2;
+    return `[${minutes}:${seconds}.${fraction.slice(0, digits)}]`;
+  }
+
+  function repair({ document, minimum, issues }, method) {
+    if (!['earlier', 'later', 'split'].includes(method)) throw new Error('请选择修正方式。');
+    const { source, cues } = document;
+    const changes = new Map();
+    for (const { index, gap } of issues) {
+      const missing = minimum - gap;
+      const advance = method === 'earlier' ? missing : method === 'later' ? 0 : Math.floor(missing / 2);
+      const end = cues[index - 1].end, start = cues[index].start;
+      if (advance) changes.set(end, end.ms - advance);
+      if (missing > advance) changes.set(start, start.ms + (missing - advance));
+    }
+    // A short middle cue can be shortened at both ends by adjacent repairs.
+    for (const { start, end } of cues) {
+      if ((changes.get(start) ?? start.ms) >= (changes.get(end) ?? end.ms)) {
+        throw new Error(`修正会使第 ${start.number} 行字幕的时长不足 1 ms。请换一种方式或调低最小间隔。`);
+      }
+    }
+    let cursor = 0;
+    const output = [];
+    for (const [mark, ms] of changes) {
+      output.push(source.slice(cursor, mark.position), format(ms, mark.stamp));
+      cursor = mark.position + mark.stamp.length;
+    }
+    return output.join('') + source.slice(cursor);
+  }
+
+  const api = { parse, check, repair };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SubtitleTiming = api;
+})(globalThis);
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const timing = window.SubtitleTiming;
+  const fileInput = $('timingFile'), minimum = $('minGap'), check = $('checkTiming');
+  const dialog = $('repairDialog'), status = $('timingStatus');
+  const filePrompt = $('fileLabel').textContent;
+  let parsed, report, corrected;
+
+  function show(message, error = false) {
+    status.textContent = message;
+    status.classList.toggle('error', error);
+    if (message) status.scrollIntoView({ block: 'nearest' });
+  }
+
+  function reset() {
+    report = corrected = null;
+    $('downloads').hidden = true;
+    $('issueList').replaceChildren();
+    minimum.removeAttribute('aria-invalid');
+    show('');
+  }
+
+  fileInput.addEventListener('change', async () => {
+    reset();
+    parsed = null;
+    const file = fileInput.files[0];
+    $('fileLabel').textContent = file ? file.name : filePrompt;
+    check.disabled = false;
+    if (!file) return;
+    if (fileInput.files.length !== 1) return show('请一次选择一个字幕文件。', true);
+    if (!/\.(lrc|txt)$/i.test(file.name)) return show('格式错误：请选择 LRC 或 TXT 文件。', true);
+    if (file.size > 5 * 1024 * 1024) return show('文件超过 5 MB，请分段校验。', true);
+    check.disabled = true;
+    try {
+      const bytes = await file.arrayBuffer();
+      if (fileInput.files[0] !== file) return;
+      const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+      parsed = timing.parse(source);
+      show(`已读取 ${parsed.cues.length} 句字幕。`);
+    } catch (error) {
+      if (fileInput.files[0] !== file) return;
+      show(error instanceof TypeError ? '格式错误：请选择 UTF-8 编码的字幕文件。' : error.message, true);
+    } finally {
+      if (fileInput.files[0] === file) check.disabled = false;
+    }
+  });
+
+  minimum.addEventListener('input', () => {
+    if (parsed || !fileInput.files.length) reset();
+  });
+
+  check.addEventListener('click', () => {
+    if (!parsed) {
+      if (!fileInput.files.length) show('请先选择字幕文件。', true);
+      fileInput.focus();
+      return;
+    }
+    reset();
+    if (!/^\d+$/.test(minimum.value) || !Number.isSafeInteger(Number(minimum.value))) {
+      minimum.setAttribute('aria-invalid', 'true');
+      minimum.focus();
+      return show('最小间隔请输入非负整数（ms）。', true);
+    }
+    report = timing.check(parsed, Number(minimum.value));
+    const count = parsed.cues.length - 1;
+    if (!count) return show('只有一句字幕，无需校验间隔。');
+    if (!report.issues.length) return show(`校验通过：${count} 处间隔均不小于 ${report.minimum} ms。未修改文件。`);
+    const summary = `${count} 处间隔中有 ${report.issues.length} 处不足 ${report.minimum} ms。`;
+    show(summary + '未修改文件。');
+    $('repairSummary').textContent = summary + `仅将这些间隔补至 ${report.minimum} ms。`;
+    $('repairError').textContent = '';
+    dialog.querySelector('details').open = false;
+    appendIssues();
+    dialog.showModal();
+  });
+
+  // Prepare the first page before opening the dialog, then append as needed.
+  const list = $('issueList');
+  function appendIssues() {
+    const offset = list.childElementCount;
+    for (const { index, gap } of report.issues.slice(offset, offset + 100)) {
+      const li = document.createElement('li');
+      const duration = gap < 0 ? `重叠 ${-gap} ms` : `${gap} ms`;
+      li.textContent = `第 ${index} 句 → 第 ${index + 1} 句：${duration}`;
+      list.append(li);
+    }
+  }
+  list.addEventListener('scroll', () => {
+    if (report && list.scrollTop + list.clientHeight >= list.scrollHeight - 40) appendIssues();
+  });
+
+  dialog.addEventListener('change', () => { $('repairError').textContent = ''; });
+  $('cancelRepair').addEventListener('click', () => dialog.close());
+  $('applyRepair').addEventListener('click', () => {
+    try {
+      corrected = timing.repair(report, dialog.querySelector('input:checked').value);
+      dialog.close();
+      $('downloads').hidden = false;
+      show(`已将 ${report.issues.length} 处间隔修正为 ${report.minimum} ms。请选择下载格式。`);
+      $('saveLrc').focus();
+    } catch (error) {
+      $('repairError').textContent = error.message;
+    }
+  });
+
+  for (const button of dialog.querySelectorAll('.help')) {
+    button.addEventListener('click', () => {
+      button.focus();
+      button.classList.remove('dismissed');
+    });
+    button.addEventListener('pointerenter', () => button.classList.remove('dismissed'));
+    button.addEventListener('blur', () => button.classList.remove('dismissed'));
+  }
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const help = dialog.querySelector('.help:not(.dismissed):is(:focus, :hover)');
+    if (help) {
+      event.preventDefault();
+      help.classList.add('dismissed');
+    }
+  });
+
+  function download(extension) {
+    if (!corrected) return;
+    const anchor = document.createElement('a');
+    anchor.download = fileInput.files[0].name.replace(/\.[^.]+$/, '') + '-修正.' + extension;
+    anchor.href = URL.createObjectURL(new Blob([corrected], { type: 'text/plain;charset=utf-8' }));
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+  }
+  $('saveLrc').addEventListener('click', () => download('lrc'));
+  $('saveTxt').addEventListener('click', () => download('txt'));
 })();
 
 </script>
