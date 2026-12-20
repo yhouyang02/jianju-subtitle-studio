@@ -105,6 +105,15 @@ npm run build
 
 如需自行部署，将 [web/](web/) **目录内的文件**上传至静态站点根目录，以 `index.html` 为首页，并启用 HTTPS。无需启动 Node.js 服务或配置数据库。详细步骤见[部署与验收指南](docs/deployment.md)。
 
+## 致谢
+
+特别感谢 [zhufree](https://fun.zhufree.fun/) 开发的[广播剧字幕工具箱](https://fun.zhufree.fun/subtitle-editor)。简句的文案编辑功能以其中的「剧本处理」为原型，参考了五项操作：移除空行、移除指定开头的行、替换文本、移除指定片段，以及按标点和字数切分短句。
+
+- **界面设计**：参考 [Apple 人机界面指南（HIG）](https://developer.apple.com/design/human-interface-guidelines/)，使用 [dickwu 的 apple-design-skill](https://github.com/dickwu/apple-design-skill) 审查界面布局、交互和可访问性。
+- **版本命名**：借鉴[语义化版本 2.0.0（SemVer）](https://semver.org/lang/zh-CN/) 的三段式编号，具体规则见[简句的版本约定](CONTRIBUTING.md#版本约定)。
+
+也感谢每一位试用简句并提出建议的朋友。字体大小、按钮对比度和操作栏独立滚动等细节，都因大家的反馈而改进。
+
 ## 许可证
 
 [MIT](LICENSE) © Yuheng Ouyang
