@@ -25,7 +25,21 @@
     <div class="intro" id="editorIntro"><p>粘贴文案 → 执行一项操作 → 检查并微调 → 继续处理</p></div>
     <div class="workspace" id="editorPanel" role="tabpanel" aria-labelledby="editorTab">
       <section class="editor panel" aria-labelledby="editor-title">
-        <div class="editor-head"><div><h2 id="editor-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M10 14l1-4 8-8 3 3-8 8-4 1Z"/></svg>文案编辑</h2><span class="stats" id="textStats">0 字 · 0 行</span></div><div class="toolbar"><button id="undo" disabled title="撤销（⌘Z / Ctrl+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5-6 6 6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销</button><button id="redo" disabled title="重做（⌘⇧Z / Ctrl+Shift+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg>重做</button><span class="toolbar-divider"></span><button id="clear"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 14q0 1 2 1h6q2 0 2-1l1-14M10 10v7m4-7v7"/></svg>清空</button><button class="primary" id="copy" disabled><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2Zm-6 8V5q0-2 2-2h10"/></svg>复制全文</button></div></div>
+        <div class="editor-head">
+          <div><h2 id="editor-title"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h7M10 14l1-4 8-8 3 3-8 8-4 1Z"/></svg>文案编辑</h2><span class="stats" id="textStats">0 字 · 0 行</span></div>
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <button id="undo" disabled title="撤销（⌘Z / Ctrl+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5-6 6 6 6M4 11h10a6 6 0 0 1 6 6v2"/></svg>撤销</button>
+              <button id="redo" disabled title="重做（⌘⇧Z / Ctrl+Shift+Z）"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 6 6-6 6m5-6H10a6 6 0 0 0-6 6v2"/></svg>重做</button>
+              <button id="clear"><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M9 6V3h6v3M6 6l1 14q0 1 2 1h6q2 0 2-1l1-14M10 10v7m4-7v7"/></svg>清空</button>
+            </div>
+            <div class="toolbar-group">
+              <span class="toolbar-divider" aria-hidden="true"></span>
+              <button id="downloadText" disabled><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>下载 TXT</button>
+              <button class="primary" id="copy" disabled><svg class="glyph" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8h10q2 0 2 2v10q0 2-2 2H9q-2 0-2-2V10q0-2 2-2Zm-6 8V5q0-2 2-2h10"/></svg>复制全文</button>
+            </div>
+          </div>
+        </div>
         <label class="sr-only" for="source">文案，可直接编辑</label>
         <textarea id="source" class="text-editor" spellcheck="false" placeholder="在这里粘贴 TXT 剧本文案…&#10;&#10;右侧每项操作都独立执行，处理结果直接显示在这里。&#10;随时检查、修改，再选择下一项操作。"></textarea>
         <div class="editor-foot"><span>可直接编辑 · 操作后可撤销</span><span id="historyStatus">未修改</span></div>
