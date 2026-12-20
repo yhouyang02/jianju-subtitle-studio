@@ -1,0 +1,88 @@
+name: Editor TXT browser check
+on:
+  push:
+    branches: ['feature/editor-txt-download']
+    paths: ['.github/workflows/check-editor-download.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event.before == '69c9826a4540e93bc48b33d7d970466b1c3230bd'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node server.cjs &
+          sudo apt-get install --no-install-recommends -y fonts-wqy-zenhei || sudo apt-get install --no-install-recommends -y fonts-noto-cjk
+          fc-match :lang=zh-cn
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/pip" install -q playwright==1.56.0
+          "$RUNNER_TEMP/qa/bin/python" -u - <<'PY'
+          from pathlib import Path
+          import shutil,base64
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path=shutil.which("google-chrome"))
+              for url in ["http://127.0.0.1:4173/",Path("jianju.html").resolve().as_uri()]:
+                  print("Edition",url)
+                  for w,h in [(1440,800),(1024,600),(768,620),(390,760),(320,568)]:
+                      p=b.new_page(viewport=dict(width=w,height=h),color_scheme="light" if w in (1440,768,320) else "dark",has_touch=w<500)
+                      errors=[]
+                      p.on("pageerror",lambda e:errors.append(str(e)))
+                      p.set_default_timeout(4500)
+                      p.goto(url)
+                      q=p.locator
+                      dl=q("#downloadText")
+                      src=q("#source")
+                      assert dl.is_disabled()
+                      src.fill("原文")
+                      text="　甲：第一句。  \n\n\t乙：第二句🌙\n"*180
+                      src.fill(text)
+                      p.wait_for_timeout(200)
+                      src.evaluate("s=>{s.setSelectionRange(1500,1504);s.scrollTop=s.scrollHeight/2}")
+                      def state():
+                          return src.evaluate("s=>[s.selectionStart,s.selectionEnd,s.scrollTop,s.getBoundingClientRect().y]")
+                      if w>760:
+                          before=state()
+                          q("#rulesPanel").evaluate("e=>e.scrollTop=e.scrollHeight")
+                          assert before==state()
+                      if url.startswith("http"):
+                          print("IMG"+str(w)+":"+base64.b64encode(q(".editor-head").screenshot(type="jpeg",quality=80)).decode())
+                      assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                      assert q(".toolbar button").evaluate_all("els=>els.every(e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().right<=innerWidth)")
+                      assert dl.bounding_box()["y"]==q("#copy").bounding_box()["y"]
+                      before=state()
+                      with p.expect_download() as ev:
+                          dl.click()
+                      assert ev.value.suggested_filename=="简句文案.txt"
+                      assert ev.value.path().read_bytes()==text.encode()
+                      assert before[:3]==state()[:3]
+                      q("#undo").click()
+                      assert src.input_value()=="原文"
+                      q("#redo").click()
+                      q("#clear").click()
+                      assert dl.is_disabled()
+                      q("#undo").click()
+                      assert dl.is_enabled() and src.input_value()==text
+                      q("#timingTab").click()
+                      doc="[00:00.00]甲\r\n[00:02.00]\r\n[00:02.10]乙\r\n[00:03.00]\r\n"
+                      q("#timingFile").set_input_files(dict(name="test.lrc",mimeType="text/plain",buffer=doc.encode()))
+                      q("#checkTiming").click()
+                      q("#applyRepair").click()
+                      for ext in ["Lrc","Txt"]:
+                          with p.expect_download() as ev:
+                              q("#save"+ext).click()
+                          assert ev.value.suggested_filename=="test-修正."+ext.lower()
+                          assert ev.value.path().read_bytes()==doc.replace("02.00","01.95").replace("02.10","02.15").encode()
+                      q("#editorTab").click()
+                      with p.expect_download() as ev:
+                          dl.click()
+                      assert ev.value.path().read_bytes()==text.encode()
+                      assert not errors,errors
+                      print("PASS",w,h)
+                      p.close()
+              b.close()
+          PY
